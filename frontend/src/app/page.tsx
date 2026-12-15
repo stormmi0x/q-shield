@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -53,25 +53,46 @@ export default function ScannerPage() {
   const [samples, setSamples] = useState<SampleAddress[]>([]);
   const [result, setResult] = useState<AddressScanResult | null>(null);
   const [loading, setLoading] = useState(false);
+  const [scanningTarget, setScanningTarget] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const requestIdRef = useRef(0);
 
   useEffect(() => {
     fetchSamples().then(setSamples).catch(() => {});
+    return () => {
+      abortRef.current?.abort();
+    };
   }, []);
 
   const run = async (addrOverride?: string, chainOverride?: "auto" | "bitcoin" | "ethereum") => {
     const target = (addrOverride ?? address).trim();
     if (!target) return;
+
+    // Cancel any previous in-flight scan so stale responses can never overwrite newer ones
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const reqId = ++requestIdRef.current;
+
     setLoading(true);
+    setScanningTarget(target);
     setError(null);
+    setResult(null);
     try {
-      const data = await scanAddress(target, chainOverride ?? chain);
+      const data = await scanAddress(target, chainOverride ?? chain, controller.signal);
+      if (reqId !== requestIdRef.current) return;
       setResult(data);
     } catch (e: unknown) {
+      if (reqId !== requestIdRef.current) return;
+      if (e instanceof Error && e.name === "AbortError") return;
       setResult(null);
       setError(e instanceof Error ? e.message : "Scan failed");
     } finally {
-      setLoading(false);
+      if (reqId === requestIdRef.current) {
+        setLoading(false);
+        setScanningTarget(null);
+      }
     }
   };
 
@@ -117,7 +138,10 @@ export default function ScannerPage() {
             <input
               type="text"
               value={address}
-              onChange={(e) => setAddress(e.target.value)}
+              onChange={(e) => {
+                setAddress(e.target.value);
+                setChain("auto");
+              }}
               placeholder="Paste public Bitcoin (1..., 3..., bc1q..., bc1p...) or Ethereum (0x...) address"
               className="w-full rounded-xl border border-line bg-canvas py-2.5 pl-10 pr-4 font-mono text-sm text-slate-100 placeholder:font-sans placeholder:text-slate-500 focus:border-brand focus:outline-none"
             />
@@ -148,10 +172,15 @@ export default function ScannerPage() {
                   type="button"
                   onClick={() => {
                     setAddress(s.address);
-                    setChain(s.chain);
-                    run(s.address, s.chain);
+                    setChain("auto");
+                    run(s.address, "auto");
                   }}
-                  className="rounded-xl border border-line bg-canvas/70 p-3 text-left transition hover:border-brand/50"
+                  className={`rounded-xl border p-3 text-left transition ${
+                    (result?.address.toLowerCase() === s.address.toLowerCase() ||
+                      scanningTarget?.toLowerCase() === s.address.toLowerCase())
+                      ? "border-brand bg-brand/10"
+                      : "border-line bg-canvas/70 hover:border-brand/50"
+                  }`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-semibold text-slate-200">{s.label}</span>
@@ -167,6 +196,16 @@ export default function ScannerPage() {
           </div>
         )}
       </div>
+
+      {loading && scanningTarget && (
+        <div className="flex items-center gap-3 rounded-xl border border-brand/30 bg-card p-5 text-sm text-slate-300">
+          <div className="h-4 w-4 animate-spin rounded-full border-2 border-brand border-t-transparent" />
+          <span>
+            Querying live mainnet for{" "}
+            <code className="font-mono text-cyan">{scanningTarget}</code>…
+          </span>
+        </div>
+      )}
 
       {error && (
         <div className="flex items-start gap-3 rounded-xl border border-danger/40 bg-danger/10 p-4 text-sm text-danger">

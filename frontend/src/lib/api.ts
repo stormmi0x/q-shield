@@ -151,10 +151,15 @@ async function req<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const fetchHealth = () => req<Health>("/api/v1/health");
 export const fetchSamples = () => req<SampleAddress[]>("/api/v1/scanner/samples");
-export const scanAddress = (address: string, chain: "auto" | "bitcoin" | "ethereum" = "auto") =>
+export const scanAddress = (
+  address: string,
+  chain: "auto" | "bitcoin" | "ethereum" = "auto",
+  signal?: AbortSignal,
+) =>
   req<AddressScanResult>("/api/v1/scanner/analyze", {
     method: "POST",
     body: JSON.stringify({ address, chain }),
+    signal,
   });
 
 export const runSimulation = (params: {
