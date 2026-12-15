@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     bitcoin_api_urls: str = "https://mempool.space/api,https://blockstream.info/api"
     ethereum_rpc_urls: str = "https://ethereum-rpc.publicnode.com,https://eth.llamarpc.com"
     cors_origins: str = "http://localhost:3002,http://127.0.0.1:3002"
+    cors_origin_regex: str = r"^https://[a-zA-Z0-9-]+\.vercel\.app$"
 
     @property
     def cors_origin_list(self) -> list[str]:

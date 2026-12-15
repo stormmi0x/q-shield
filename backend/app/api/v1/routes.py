@@ -23,7 +23,7 @@ from app.schemas.models import (
     SimulationRequest,
     SimulationResult,
 )
-from app.services import crypto_lab, reports, research, scanner, simulator
+from app.services import crypto_lab, leaderboard, reports, research, scanner, simulator
 
 router = APIRouter()
 
@@ -47,6 +47,11 @@ def health() -> HealthResponse:
 @router.get("/scanner/samples", response_model=list[SampleAddress])
 def scanner_samples() -> list[SampleAddress]:
     return scanner.SAMPLES
+
+
+@router.get("/leaderboard", response_model=leaderboard.LeaderboardResponse)
+async def public_leaderboard() -> leaderboard.LeaderboardResponse:
+    return await leaderboard.get_leaderboard()
 
 
 @router.post("/scanner/analyze", response_model=AddressScanResult)

@@ -239,27 +239,56 @@ export interface LabBenchmarkRow {
   sig_or_ct_bytes: number;
 }
 
+export interface LeaderboardEntry {
+  label: string;
+  category: string;
+  chain: string;
+  address: string;
+  ok: boolean;
+  error: string | null;
+  scan: AddressScanResult | null;
+}
+
+export interface LeaderboardResponse {
+  cached: boolean;
+  updated_at_utc: string;
+  total_entries: number;
+  exposed_count: number;
+  hash_protected_count: number;
+  contract_count: number;
+  entries: LeaderboardEntry[];
+}
+
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_URL}${path}`, {
-    ...init,
-    cache: "no-store",
-    headers: init?.body ? { "Content-Type": "application/json" } : undefined,
-  });
-  if (!res.ok) {
-    let msg = `API error (${res.status})`;
-    try {
-      const b = await res.json();
-      if (typeof b.detail === "string") msg = b.detail;
-    } catch {
-      /* ignore */
+  // 45s timeout gracefully accommodates Render free-tier cold starts
+  const controller = !init?.signal ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), 45000) : null;
+  try {
+    const res = await fetch(`${API_URL}${path}`, {
+      ...init,
+      signal: init?.signal ?? controller?.signal,
+      cache: "no-store",
+      headers: init?.body ? { "Content-Type": "application/json" } : undefined,
+    });
+    if (!res.ok) {
+      let msg = `API error (${res.status})`;
+      try {
+        const b = await res.json();
+        if (typeof b.detail === "string") msg = b.detail;
+      } catch {
+        /* ignore */
+      }
+      throw new Error(msg);
     }
-    throw new Error(msg);
+    return (await res.json()) as T;
+  } finally {
+    if (timer) clearTimeout(timer);
   }
-  return (await res.json()) as T;
 }
 
 export const fetchHealth = () => req<Health>("/api/v1/health");
 export const fetchSamples = () => req<SampleAddress[]>("/api/v1/scanner/samples");
+export const fetchLeaderboard = () => req<LeaderboardResponse>("/api/v1/leaderboard");
 export const scanAddress = (
   address: string,
   chain: "auto" | "bitcoin" | "ethereum" = "auto",

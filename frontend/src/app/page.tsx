@@ -7,6 +7,7 @@ import {
   Code2,
   Download,
   HelpCircle,
+  Link2,
   Lock,
   Radar,
   Search,
@@ -71,13 +72,20 @@ export default function ScannerPage() {
   const [result, setResult] = useState<AddressScanResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [scanningTarget, setScanningTarget] = useState<string | null>(null);
+  const [copiedLink, setCopiedLink] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const requestIdRef = useRef(0);
 
   useEffect(() => {
     fetchSamples().then(setSamples).catch(() => {});
+    const urlAddr = new URLSearchParams(window.location.search).get("address");
+    if (urlAddr && urlAddr.trim()) {
+      setAddress(urlAddr.trim());
+      run(urlAddr.trim(), "auto");
+    }
     return () => abortRef.current?.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const run = async (addrOverride?: string, chainOverride?: "auto" | "bitcoin" | "ethereum") => {
@@ -97,6 +105,8 @@ export default function ScannerPage() {
       const data = await scanAddress(target, chainOverride ?? chain, controller.signal);
       if (reqId !== requestIdRef.current) return;
       setResult(data);
+      const nextUrl = `${window.location.pathname}?address=${encodeURIComponent(data.address)}`;
+      window.history.replaceState(null, "", nextUrl);
     } catch (e: unknown) {
       if (reqId !== requestIdRef.current) return;
       if (e instanceof Error && e.name === "AbortError") return;
@@ -272,7 +282,19 @@ export default function ScannerPage() {
                   <span className="text-base text-slate-400">/100</span>
                 </div>
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const shareUrl = `${window.location.origin}/?address=${encodeURIComponent(result.address)}`;
+                    navigator.clipboard?.writeText(shareUrl);
+                    setCopiedLink(true);
+                    setTimeout(() => setCopiedLink(false), 2000);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-cyan/40 bg-cyan/10 px-3.5 py-2 text-sm font-medium text-cyan hover:bg-cyan/20"
+                >
+                  <Link2 className="h-4 w-4" /> {copiedLink ? "Link Copied!" : "Copy Share Link"}
+                </button>
                 <a
                   href={scanReportUrl("pdf", result.address, result.chain)}
                   className="inline-flex items-center gap-1.5 rounded-lg border border-brand/40 bg-brand/10 px-3.5 py-2 text-sm font-medium text-brand hover:bg-brand/20"
