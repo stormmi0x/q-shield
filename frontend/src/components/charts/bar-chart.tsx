@@ -11,7 +11,7 @@ import {
   YAxis,
 } from "recharts";
 
-const AXIS = { fill: "#cbd5e1", fontSize: 13 };
+const AXIS = { fill: "#94a3b8", fontSize: 11 };
 
 function CustomTooltip({
   active,
@@ -26,7 +26,7 @@ function CustomTooltip({
 }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-lg border border-line bg-canvas px-3.5 py-2.5 text-sm shadow-xl">
+    <div className="rounded-lg border border-line bg-canvas px-3 py-2 text-xs shadow-xl">
       <div className="font-medium text-slate-200">{label}</div>
       <div className="font-mono text-brand">
         {payload[0].value.toLocaleString()} {unit}
@@ -49,7 +49,7 @@ export function MetricBarChart({
   highlightColor?: string;
 }) {
   return (
-    <div className="h-72 w-full">
+    <div className="h-64 w-full">
       <ResponsiveContainer>
         <BarChart data={data} margin={{ left: 0, right: 8, top: 10 }}>
           <CartesianGrid stroke="#162a35" vertical={false} />
