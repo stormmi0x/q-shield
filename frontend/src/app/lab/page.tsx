@@ -76,14 +76,14 @@ export default function LabPage() {
   return (
     <div className="w-full space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-100">Live Post-Quantum Cryptography Lab</h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <h1 className="text-3xl font-bold text-slate-100">Live Post-Quantum Cryptography Lab</h1>
+        <p className="mt-1 text-base text-slate-300">
           Execute real NIST FIPS 204 (ML-DSA) signatures and FIPS 203 (ML-KEM) key encapsulation
           alongside classical Bitcoin/Solana curves using disposable in-memory educational keys.
         </p>
       </div>
 
-      <div className="flex items-start gap-3 rounded-xl border border-brand/30 bg-brand/5 p-3.5 text-xs text-slate-300">
+      <div className="flex items-start gap-3 rounded-xl border border-brand/30 bg-brand/5 p-3.5 text-sm text-slate-300">
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
         <span>
           <strong>Disposable test keys only:</strong> Generated in RAM per click and discarded. Never
@@ -108,14 +108,14 @@ export default function LabPage() {
                 key={a.id}
                 type="button"
                 onClick={() => setSigAlgo(a.id)}
-                className={`rounded-lg border p-2.5 text-left text-xs ${
+                className={`rounded-lg border p-2.5 text-left text-sm ${
                   sigAlgo === a.id
                     ? "border-brand bg-brand/15 text-slate-100"
                     : "border-line bg-canvas text-slate-400"
                 }`}
               >
                 <div className="font-semibold">{a.name}</div>
-                <div className="text-[11px] text-slate-500">{a.standard}</div>
+                <div className="text-sm text-slate-500">{a.standard}</div>
               </button>
             ))}
           </div>
@@ -125,7 +125,7 @@ export default function LabPage() {
             onChange={(e) => setMsg(e.target.value)}
             className="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-slate-100"
           />
-          <label className="flex items-center gap-2 text-xs text-slate-300">
+          <label className="flex items-center gap-2 text-sm text-slate-300">
             <input type="checkbox" checked={tamper} onChange={(e) => setTamper(e.target.checked)} />
             Simulate tampered message (should fail verify)
           </label>
@@ -133,14 +133,14 @@ export default function LabPage() {
             type="button"
             onClick={doSign}
             disabled={busy !== null}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-xs font-semibold text-canvas hover:bg-emerald-400"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-canvas hover:bg-emerald-400"
           >
             <Play className="h-3.5 w-3.5" />{" "}
             {busy === "sign" ? "Running..." : "Keygen + Sign + Verify"}
           </button>
 
           {sigRes && (
-            <div className="space-y-2 rounded-xl border border-line bg-canvas p-3.5 text-xs">
+            <div className="space-y-2 rounded-xl border border-line bg-canvas p-3.5 text-sm">
               <div className="flex items-center gap-2 font-semibold">
                 {sigRes.verified ? (
                   <span className="inline-flex items-center gap-1 text-brand">
@@ -159,7 +159,7 @@ export default function LabPage() {
                 Keygen {sigRes.keygen_ms} ms · Sign {sigRes.sign_ms} ms · Verify {sigRes.verify_ms}{" "}
                 ms
               </div>
-              <div className="truncate font-mono text-[11px] text-slate-500">
+              <div className="truncate font-mono text-sm text-slate-500">
                 Sig preview: {sigRes.signature_preview_hex}
               </div>
             </div>
@@ -170,7 +170,7 @@ export default function LabPage() {
           <h2 className="text-base font-semibold text-slate-100">
             2. Key Encapsulation (ML-KEM — FIPS 203)
           </h2>
-          <div className="flex items-start gap-2 rounded-lg border border-warn/40 bg-warn/10 p-2.5 text-xs text-warn">
+          <div className="flex items-start gap-2 rounded-lg border border-warn/40 bg-warn/10 p-2.5 text-sm text-warn">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>
               ML-KEM establishes a shared secret for encrypted channels. It is <strong>NOT</strong> a
@@ -183,14 +183,14 @@ export default function LabPage() {
                 key={a.id}
                 type="button"
                 onClick={() => setKemAlgo(a.id)}
-                className={`rounded-lg border p-2.5 text-left text-xs ${
+                className={`rounded-lg border p-2.5 text-left text-sm ${
                   kemAlgo === a.id
                     ? "border-cyan bg-cyan/15 text-slate-100"
                     : "border-line bg-canvas text-slate-400"
                 }`}
               >
                 <div className="font-semibold">{a.name}</div>
-                <div className="text-[11px] text-slate-500">
+                <div className="text-sm text-slate-500">
                   {a.public_key_bytes_spec} B pk · {a.sig_or_ct_bytes_spec} B ct
                 </div>
               </button>
@@ -200,14 +200,14 @@ export default function LabPage() {
             type="button"
             onClick={doKem}
             disabled={busy !== null}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-cyan px-4 py-2 text-xs font-semibold text-canvas hover:bg-cyan/80"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-cyan px-4 py-2 text-sm font-semibold text-canvas hover:bg-cyan/80"
           >
             <KeyRound className="h-3.5 w-3.5" />{" "}
             {busy === "kem" ? "Running..." : "Keygen + Encapsulate + Decapsulate"}
           </button>
 
           {kemRes && (
-            <div className="space-y-2 rounded-xl border border-line bg-canvas p-3.5 text-xs">
+            <div className="space-y-2 rounded-xl border border-line bg-canvas p-3.5 text-sm">
               <div className="inline-flex items-center gap-1 font-semibold text-brand">
                 <CheckCircle2 className="h-4 w-4" />{" "}
                 {kemRes.secrets_match ? "Identical 32-byte Shared Secret Derived" : "Mismatch"}
@@ -219,7 +219,7 @@ export default function LabPage() {
                 Keygen {kemRes.keygen_ms} ms · Encap {kemRes.encapsulate_ms} ms · Decap{" "}
                 {kemRes.decapsulate_ms} ms
               </div>
-              <div className="truncate font-mono text-[11px] text-slate-500">
+              <div className="truncate font-mono text-sm text-slate-500">
                 Shared secret: {kemRes.shared_secret_preview_hex}
               </div>
             </div>
@@ -233,7 +233,7 @@ export default function LabPage() {
             <h2 className="text-base font-semibold text-slate-100">
               3. Live Size & Speed Benchmark (Classical vs NIST PQC)
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-sm text-slate-400">
               Runs 5 fresh iterations per algorithm live on this machine.
             </p>
           </div>
@@ -241,7 +241,7 @@ export default function LabPage() {
             type="button"
             onClick={doBench}
             disabled={busy !== null}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-brand bg-brand/15 px-4 py-2 text-xs font-semibold text-brand hover:bg-brand/25"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-brand bg-brand/15 px-4 py-2 text-sm font-semibold text-brand hover:bg-brand/25"
           >
             <Play className="h-3.5 w-3.5" />{" "}
             {busy === "bench" ? "Benchmarking..." : "Run Live Benchmark"}
@@ -255,7 +255,7 @@ export default function LabPage() {
               unit="bytes"
             />
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+              <table className="w-full text-left text-sm">
                 <thead className="border-b border-line text-slate-400">
                   <tr>
                     <th className="py-2 pr-3">Algorithm</th>

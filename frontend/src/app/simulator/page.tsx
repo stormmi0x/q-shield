@@ -49,13 +49,13 @@ export default function SimulatorPage() {
     <div className="w-full space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-cyan/30 bg-cyan/10 px-3 py-1 text-xs font-medium text-cyan">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-cyan/30 bg-cyan/10 px-3 py-1 text-sm font-medium text-cyan">
             <Cpu className="h-3.5 w-3.5" /> Protocol-Aware Modeling (SegWit Weight · EVM Gas/EIP-7623 · Solana 1,232B MTU)
           </div>
-          <h1 className="text-2xl font-bold text-slate-100">
+          <h1 className="text-3xl font-bold text-slate-100">
             PQC Block-Size, Gas & Throughput Impact Simulator
           </h1>
-          <p className="text-sm text-slate-400">
+          <p className="text-base text-slate-300">
             Compare how Bitcoin SegWit weight units, Ethereum EVM gas & calldata pricing, and
             Solana&apos;s hard 1,232-byte UDP packet MTU react to NIST post-quantum signatures.
           </p>
@@ -65,13 +65,13 @@ export default function SimulatorPage() {
           <div className="flex gap-2">
             <a
               href={simReportUrl("pdf", reportParams)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-brand/40 bg-brand/10 px-3 py-1.5 text-xs font-medium text-brand hover:bg-brand/20"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-brand/40 bg-brand/10 px-3 py-1.5 text-sm font-medium text-brand hover:bg-brand/20"
             >
               <Download className="h-3.5 w-3.5" /> Server-Verified PDF
             </a>
             <a
               href={simReportUrl("csv", reportParams)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-3 py-1.5 text-xs font-medium text-slate-300 hover:border-brand"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-3 py-1.5 text-sm font-medium text-slate-300 hover:border-brand"
             >
               <Download className="h-3.5 w-3.5" /> CSV
             </a>
@@ -82,7 +82,7 @@ export default function SimulatorPage() {
       {/* Controls */}
       <div className="grid gap-4 rounded-2xl border border-line bg-card p-5 md:grid-cols-3">
         <div className="space-y-2">
-          <label className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+          <label className="text-sm font-semibold uppercase tracking-wider text-slate-400">
             1. Blockchain Network
           </label>
           <div className="flex gap-2">
@@ -91,7 +91,7 @@ export default function SimulatorPage() {
                 key={c}
                 type="button"
                 onClick={() => setChain(c)}
-                className={`flex-1 rounded-lg border px-3 py-2 text-xs font-medium capitalize transition ${
+                className={`flex-1 rounded-lg border px-3 py-2 text-sm font-medium capitalize transition ${
                   chain === c
                     ? "border-brand bg-brand/15 text-brand"
                     : "border-line bg-canvas text-slate-400 hover:text-slate-200"
@@ -104,14 +104,14 @@ export default function SimulatorPage() {
         </div>
 
         <div className="space-y-2">
-          <label className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+          <label className="text-sm font-semibold uppercase tracking-wider text-slate-400">
             2. Post-Quantum Signature Scheme
           </label>
           <select
             aria-label="Post-quantum algorithm"
             value={algorithm}
             onChange={(e) => setAlgorithm(e.target.value)}
-            className="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-xs text-slate-100 focus:border-brand focus:outline-none"
+            className="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-slate-100 focus:border-brand focus:outline-none"
           >
             {ALGOS.map((a) => (
               <option key={a.id} value={a.id}>
@@ -122,7 +122,7 @@ export default function SimulatorPage() {
         </div>
 
         <div className="space-y-2.5">
-          <label className="flex items-center gap-2 text-xs text-slate-200">
+          <label className="flex items-center gap-2 text-sm text-slate-200">
             <input
               type="checkbox"
               checked={hybridMode}
@@ -131,7 +131,7 @@ export default function SimulatorPage() {
             Hybrid Mode (ship Classical + PQ signatures)
           </label>
           {chain === "ethereum" && (
-            <label className="flex items-center gap-2 text-xs text-cyan">
+            <label className="flex items-center gap-2 text-sm text-cyan">
               <input
                 type="checkbox"
                 checked={ethPrecompile}
@@ -141,7 +141,7 @@ export default function SimulatorPage() {
             </label>
           )}
           <div>
-            <div className="flex justify-between text-xs text-slate-400">
+            <div className="flex justify-between text-sm text-slate-400">
               <span>Aggregation / STARK Compression</span>
               <span className="font-mono text-brand">{discount}%</span>
             </div>
@@ -168,7 +168,7 @@ export default function SimulatorPage() {
         <>
           {sim.protocol_warnings.length > 0 && (
             <div
-              className={`space-y-1.5 rounded-xl border p-4 text-xs ${
+              className={`space-y-1.5 rounded-xl border p-4 text-sm ${
                 sim.exceeds_packet_mtu
                   ? "border-danger/50 bg-danger/10 text-danger"
                   : "border-warn/40 bg-warn/10 text-warn"
@@ -185,38 +185,38 @@ export default function SimulatorPage() {
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-xl border border-line bg-card p-4">
-              <div className="text-xs text-slate-400">Tx Size Overhead</div>
-              <div className="mt-1 font-mono text-2xl font-bold text-danger">
+              <div className="text-sm text-slate-400">Tx Size Overhead</div>
+              <div className="mt-1 font-mono text-3xl font-bold text-danger">
                 {sim.tx_size_multiplier}x
               </div>
-              <div className="mt-1 font-mono text-xs text-slate-500">
+              <div className="mt-1 font-mono text-sm text-slate-500">
                 {sim.baseline_tx_bytes} B → {sim.projected_tx_bytes.toLocaleString()} B
               </div>
             </div>
             <div className="rounded-xl border border-line bg-card p-4">
-              <div className="text-xs text-slate-400">Effective TPS (Protocol Limit)</div>
-              <div className="mt-1 font-mono text-2xl font-bold text-warn">
+              <div className="text-sm text-slate-400">Effective TPS (Protocol Limit)</div>
+              <div className="mt-1 font-mono text-3xl font-bold text-warn">
                 {sim.projected_effective_tps}
               </div>
-              <div className="mt-1 text-xs text-slate-500">
+              <div className="mt-1 text-sm text-slate-500">
                 Down from {sim.baseline_tps} TPS ({sim.tps_retention_pct}% retained)
               </div>
             </div>
             <div className="rounded-xl border border-line bg-card p-4">
-              <div className="text-xs text-slate-400">Projected Raw Block Size</div>
-              <div className="mt-1 font-mono text-2xl font-bold text-cyan">
+              <div className="text-sm text-slate-400">Projected Raw Block Size</div>
+              <div className="mt-1 font-mono text-3xl font-bold text-cyan">
                 {sim.projected_block_size_mb} MB
               </div>
-              <div className="mt-1 text-xs text-slate-500">
+              <div className="mt-1 text-sm text-slate-500">
                 Baseline: {sim.baseline_block_size_mb} MB
               </div>
             </div>
             <div className="rounded-xl border border-line bg-card p-4">
-              <div className="text-xs text-slate-400">Daily Chain Growth</div>
-              <div className="mt-1 font-mono text-2xl font-bold text-violet">
+              <div className="text-sm text-slate-400">Daily Chain Growth</div>
+              <div className="mt-1 font-mono text-3xl font-bold text-violet">
                 {sim.daily_growth_projected_gb} GB/day
               </div>
-              <div className="mt-1 text-xs text-slate-500">
+              <div className="mt-1 text-sm text-slate-500">
                 Baseline: {sim.daily_growth_baseline_gb} GB/day
               </div>
             </div>
@@ -255,7 +255,7 @@ export default function SimulatorPage() {
             </div>
           </div>
 
-          <div className="rounded-xl border border-line bg-card/70 p-4 text-xs text-slate-400">
+          <div className="rounded-xl border border-line bg-card/70 p-4 text-sm text-slate-400">
             <strong className="text-slate-200">Active model:</strong> {sim.protocol_model}.{" "}
             {sim.note}
           </div>

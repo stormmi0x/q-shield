@@ -23,8 +23,8 @@ export default function LibraryPage() {
   return (
     <div className="w-full space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-100">Post-Quantum Research Library</h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <h1 className="text-3xl font-bold text-slate-100">Post-Quantum Research Library</h1>
+        <p className="mt-1 text-base text-slate-300">
           Reference-backed explainers covering quantum threats, Shor&apos;s algorithm, Grover&apos;s
           algorithm, NIST FIPS 203/204/205 standards, and layer-by-layer assessment.
         </p>
@@ -49,14 +49,14 @@ export default function LibraryPage() {
                   : "border-line bg-card hover:border-slate-600"
               }`}
             >
-              <div className="flex items-center justify-between text-xs text-slate-400">
+              <div className="flex items-center justify-between text-sm text-slate-400">
                 <span className="font-medium text-brand">{a.category}</span>
                 <span className="inline-flex items-center gap-1">
                   <Clock className="h-3 w-3" /> {a.reading_minutes} min
                 </span>
               </div>
               <div className="mt-1.5 text-sm font-semibold text-slate-100">{a.title}</div>
-              <p className="mt-1 text-xs text-slate-400 line-clamp-2">{a.summary}</p>
+              <p className="mt-1 text-sm text-slate-400 line-clamp-2">{a.summary}</p>
             </button>
           ))}
         </div>
@@ -64,7 +64,7 @@ export default function LibraryPage() {
         {current && (
           <div className="rounded-2xl border border-line bg-card p-6 space-y-5 lg:col-span-8">
             <div>
-              <div className="flex items-center gap-2 text-xs text-slate-500">
+              <div className="flex items-center gap-2 text-sm text-slate-500">
                 <span className="rounded-full border border-brand/30 bg-brand/10 px-2.5 py-0.5 text-brand">
                   {current.category}
                 </span>
@@ -85,10 +85,10 @@ export default function LibraryPage() {
             </div>
 
             <div className="rounded-xl border border-line bg-canvas/70 p-4">
-              <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-brand">
+              <div className="mb-2 flex items-center gap-1.5 text-sm font-semibold uppercase tracking-wider text-brand">
                 <BookOpen className="h-3.5 w-3.5" /> Key Takeaways
               </div>
-              <ul className="list-disc space-y-1 pl-5 text-xs text-slate-300">
+              <ul className="list-disc space-y-1 pl-5 text-sm text-slate-300">
                 {current.key_takeaways.map((t) => (
                   <li key={t}>{t}</li>
                 ))}
@@ -96,7 +96,7 @@ export default function LibraryPage() {
             </div>
 
             <div className="border-t border-line pt-4">
-              <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <div className="mb-2 text-sm font-semibold uppercase tracking-wider text-slate-400">
                 Primary References
               </div>
               <ul className="space-y-1">
@@ -106,7 +106,7 @@ export default function LibraryPage() {
                       href={r.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs text-cyan hover:underline"
+                      className="inline-flex items-center gap-1 text-sm text-cyan hover:underline"
                     >
                       {r.title} <ExternalLink className="h-3 w-3" />
                     </a>

@@ -38,11 +38,11 @@ export default function BatchPage() {
   return (
     <div className="w-full space-y-6">
       <div className="space-y-1">
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-brand/30 bg-brand/10 px-3 py-1 text-xs font-medium text-brand">
+        <div className="inline-flex items-center gap-1.5 rounded-full border border-brand/30 bg-brand/10 px-3 py-1 text-sm font-medium text-brand">
           <Layers className="h-3.5 w-3.5" /> Multi-Address Portfolio & DAO Treasury Audit
         </div>
-        <h1 className="text-2xl font-bold text-slate-100">Batch Treasury Quantum Exposure Scanner</h1>
-        <p className="text-sm text-slate-400">
+        <h1 className="text-3xl font-bold text-slate-100">Batch Treasury Quantum Exposure Scanner</h1>
+        <p className="text-base text-slate-300">
           Paste up to 20 public Bitcoin or Ethereum addresses (one per line) to calculate how much
           BTC and ETH sits on exposed public keys vs hash-protected addresses or smart contracts.
         </p>
@@ -54,13 +54,13 @@ export default function BatchPage() {
           value={raw}
           onChange={(e) => setRaw(e.target.value)}
           placeholder="One Bitcoin or Ethereum address per line (max 20)..."
-          className="w-full rounded-xl border border-line bg-canvas p-3 font-mono text-xs text-slate-100 focus:border-brand focus:outline-none"
+          className="w-full rounded-xl border border-line bg-canvas p-3 font-mono text-sm text-slate-100 focus:border-brand focus:outline-none"
         />
         <div className="flex flex-wrap items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => setRaw(SAMPLE_TREASURY)}
-            className="text-xs text-cyan hover:underline"
+            className="text-sm text-cyan hover:underline"
           >
             Load 4-address mainnet sample treasury
           </button>
@@ -68,7 +68,7 @@ export default function BatchPage() {
             type="button"
             onClick={run}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-brand px-5 py-2 text-xs font-semibold text-canvas hover:bg-emerald-400 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-brand px-5 py-2 text-sm font-semibold text-canvas hover:bg-emerald-400 disabled:opacity-50"
           >
             <Play className="h-3.5 w-3.5" /> {loading ? "Scanning All Addresses..." : "Run Batch Scan"}
           </button>
@@ -85,42 +85,42 @@ export default function BatchPage() {
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             <div className="rounded-xl border border-line bg-card p-4">
-              <div className="text-xs text-slate-400">Scanned / Failed</div>
-              <div className="mt-1 font-mono text-2xl font-bold text-slate-100">
+              <div className="text-sm text-slate-400">Scanned / Failed</div>
+              <div className="mt-1 font-mono text-3xl font-bold text-slate-100">
                 {summary.succeeded} / {summary.failed}
               </div>
             </div>
             <div className="rounded-xl border border-danger/30 bg-card p-4">
-              <div className="text-xs text-slate-400">Exposed Pubkeys</div>
-              <div className="mt-1 font-mono text-2xl font-bold text-danger">
+              <div className="text-sm text-slate-400">Exposed Pubkeys</div>
+              <div className="mt-1 font-mono text-3xl font-bold text-danger">
                 {summary.exposed_count}
               </div>
             </div>
             <div className="rounded-xl border border-line bg-card p-4">
-              <div className="text-xs text-slate-400">BTC on Exposed Keys</div>
+              <div className="text-sm text-slate-400">BTC on Exposed Keys</div>
               <div className="mt-1 font-mono text-xl font-bold text-danger">
                 {summary.btc_exposed} BTC
               </div>
-              <div className="text-[11px] text-brand">Hash-protected: {summary.btc_hash_protected} BTC</div>
+              <div className="text-sm text-brand">Hash-protected: {summary.btc_hash_protected} BTC</div>
             </div>
             <div className="rounded-xl border border-line bg-card p-4">
-              <div className="text-xs text-slate-400">ETH on Exposed EOAs</div>
+              <div className="text-sm text-slate-400">ETH on Exposed EOAs</div>
               <div className="mt-1 font-mono text-xl font-bold text-danger">
                 {summary.eth_exposed} ETH
               </div>
-              <div className="text-[11px] text-brand">Hash-protected: {summary.eth_hash_protected} ETH</div>
+              <div className="text-sm text-brand">Hash-protected: {summary.eth_hash_protected} ETH</div>
             </div>
             <div className="rounded-xl border border-line bg-card p-4">
-              <div className="text-xs text-slate-400">ETH in Contracts</div>
+              <div className="text-sm text-slate-400">ETH in Contracts</div>
               <div className="mt-1 font-mono text-xl font-bold text-cyan">
                 {summary.eth_in_contracts.toLocaleString()} ETH
               </div>
-              <div className="text-[11px] text-slate-500">{summary.contract_count} contract(s)</div>
+              <div className="text-sm text-slate-500">{summary.contract_count} contract(s)</div>
             </div>
           </div>
 
           <div className="rounded-2xl border border-line bg-card p-5 overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full text-left text-sm">
               <thead className="border-b border-line text-slate-400">
                 <tr>
                   <th className="py-2 pr-4">Chain</th>

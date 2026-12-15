@@ -53,26 +53,26 @@ export default function ChainsPage() {
     <div className="w-full space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-brand/30 bg-brand/10 px-3 py-1 text-xs font-medium text-brand">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-brand/30 bg-brand/10 px-3 py-1 text-sm font-medium text-brand">
             <Globe2 className="h-3.5 w-3.5" /> Evidence-Cited 8-Chain Readiness Hub (Merged from Q-Chain Explorer)
           </div>
-          <h1 className="text-2xl font-bold text-slate-100">
+          <h1 className="text-3xl font-bold text-slate-100">
             8-Chain Post-Quantum Readiness & Comparison
           </h1>
-          <p className="text-sm text-slate-400">
+          <p className="text-base text-slate-300">
             Layer-by-layer cryptographic assessments for Bitcoin, Ethereum, Algorand, Solana,
             Cardano, Polkadot, NEAR, and QRL — every claim linked to primary documentation.
           </p>
         </div>
         <a
           href={chainsCsvUrl(compareSlugs)}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-brand/40 bg-brand/10 px-3 py-1.5 text-xs font-medium text-brand hover:bg-brand/20"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-brand/40 bg-brand/10 px-3 py-1.5 text-sm font-medium text-brand hover:bg-brand/20"
         >
           <Download className="h-3.5 w-3.5" /> Export Selected CSV
         </a>
       </div>
 
-      <div className="flex items-start gap-2.5 rounded-xl border border-cyan/30 bg-cyan/5 p-3.5 text-xs text-slate-300">
+      <div className="flex items-start gap-2.5 rounded-xl border border-cyan/30 bg-cyan/5 p-3.5 text-sm text-slate-300">
         <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-cyan" />
         <span>
           <strong>No false &ldquo;quantum-safe&rdquo; labels:</strong> Each blockchain is evaluated
@@ -101,7 +101,7 @@ export default function ChainsPage() {
                     key={c.slug}
                     type="button"
                     onClick={() => toggleCompare(c.slug)}
-                    className={`rounded-lg border px-2.5 py-1 text-xs transition ${
+                    className={`rounded-lg border px-2.5 py-1 text-sm transition ${
                       on
                         ? "border-brand bg-brand/15 text-brand"
                         : "border-line bg-canvas text-slate-400 hover:text-slate-200"
@@ -115,7 +115,7 @@ export default function ChainsPage() {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full text-left text-sm">
               <thead className="border-b border-line text-slate-400">
                 <tr>
                   <th className="py-2 pr-4">Network</th>
@@ -145,7 +145,7 @@ export default function ChainsPage() {
                     </td>
                     <td className="py-2.5 pr-4">
                       <span
-                        className={`rounded-full border px-2 py-0.5 text-[11px] capitalize ${
+                        className={`rounded-full border px-2 py-0.5 text-sm capitalize ${
                           STATUS_BADGE[c.pq_maturity] ?? STATUS_BADGE.planned
                         }`}
                       >
@@ -170,7 +170,7 @@ export default function ChainsPage() {
                 key={c.slug}
                 type="button"
                 onClick={() => setActiveSlug(c.slug)}
-                className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+                className={`rounded-lg border px-3 py-1.5 text-sm font-medium transition ${
                   current.slug === c.slug
                     ? "border-brand bg-brand/15 text-brand"
                     : "border-line bg-card text-slate-400 hover:text-slate-200"
@@ -187,7 +187,7 @@ export default function ChainsPage() {
                 <h2 className="text-lg font-bold text-slate-100">
                   {current.name} ({current.ticker}) — 5-Layer Breakdown
                 </h2>
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="mt-1 text-sm text-slate-400">
                   {current.consensus_family} · Launched {current.launch_year} · Verified{" "}
                   {current.verified_at}
                 </p>
@@ -204,16 +204,16 @@ export default function ChainsPage() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="text-sm font-semibold text-slate-100">{layer.label}</div>
                     <span
-                      className={`rounded-full border px-2 py-0.5 text-[11px] capitalize ${
+                      className={`rounded-full border px-2 py-0.5 text-sm capitalize ${
                         STATUS_BADGE[layer.implementation_status] ?? STATUS_BADGE.planned
                       }`}
                     >
                       {layer.implementation_status}
                     </span>
                   </div>
-                  <div className="font-mono text-xs text-cyan">{layer.algorithm}</div>
-                  <p className="text-xs text-slate-300">{layer.details}</p>
-                  <div className="flex items-center justify-between border-t border-line/60 pt-2 text-[11px] text-slate-500">
+                  <div className="font-mono text-sm text-cyan">{layer.algorithm}</div>
+                  <p className="text-sm text-slate-300">{layer.details}</p>
+                  <div className="flex items-center justify-between border-t border-line/60 pt-2 text-sm text-slate-500">
                     <span>Exposure: {layer.quantum_exposure.replaceAll("_", " ")}</span>
                     <a
                       href={layer.source_url}
@@ -230,18 +230,18 @@ export default function ChainsPage() {
 
             {/* Milestones */}
             <div className="border-t border-line/70 pt-4 space-y-2">
-              <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <div className="text-sm font-semibold uppercase tracking-wider text-slate-400">
                 Milestones & Proposals
               </div>
               <div className="grid gap-2 md:grid-cols-2">
                 {current.milestones.map((m) => (
                   <div
                     key={m.id}
-                    className="rounded-lg border border-line/70 bg-canvas/50 p-3 text-xs space-y-1"
+                    className="rounded-lg border border-line/70 bg-canvas/50 p-3 text-sm space-y-1"
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-semibold text-slate-100">{m.title}</span>
-                      <span className="font-mono text-[11px] text-slate-500">
+                      <span className="font-mono text-sm text-slate-500">
                         {m.date ?? "Ongoing"}
                       </span>
                     </div>
