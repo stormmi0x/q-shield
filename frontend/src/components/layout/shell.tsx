@@ -23,34 +23,34 @@ export function Shell({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <div className="min-h-screen bg-shield-grid">
-      <header className="sticky top-0 z-30 border-b border-line bg-canvas/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-6">
-            <Link href="/" className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-brand/40 bg-brand/15 text-brand">
-                <Shield className="h-4 w-4" />
+    <div className="min-h-screen w-full bg-shield-grid text-base">
+      <header className="sticky top-0 z-30 w-full border-b border-line bg-canvas/95 backdrop-blur">
+        <div className="flex w-full flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8 lg:px-12">
+          <div className="flex flex-wrap items-center gap-8">
+            <Link href="/" className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-brand/40 bg-brand/15 text-brand">
+                <Shield className="h-5 w-5" />
               </div>
               <div>
-                <div className="text-sm font-bold tracking-[0.18em] text-brand">Q-SHIELD</div>
-                <div className="text-[11px] text-slate-500">On-Chain Quantum Exposure</div>
+                <div className="text-base font-bold tracking-[0.18em] text-brand">Q-SHIELD</div>
+                <div className="text-xs text-slate-400">On-Chain Quantum Exposure</div>
               </div>
             </Link>
 
-            <nav className="flex flex-wrap items-center gap-1">
+            <nav className="flex flex-wrap items-center gap-2">
               {NAV.map(({ href, label, icon: Icon }) => {
                 const active = pathname === href;
                 return (
                   <Link
                     key={href}
                     href={href}
-                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                    className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition ${
                       active
                         ? "border border-brand/40 bg-brand/15 text-brand"
-                        : "text-slate-400 hover:bg-white/5 hover:text-slate-200"
+                        : "text-slate-300 hover:bg-white/5 hover:text-white"
                     }`}
                   >
-                    <Icon className="h-3.5 w-3.5" />
+                    <Icon className="h-4 w-4" />
                     {label}
                   </Link>
                 );
@@ -58,14 +58,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </nav>
           </div>
 
-          <div className="flex items-center gap-2 text-xs">
-            <span className="inline-flex items-center gap-1 rounded-full border border-brand/30 bg-brand/10 px-2.5 py-0.5 text-brand">
-              <Lock className="h-3 w-3" /> Read-Only Public Data
+          <div className="flex items-center gap-3 text-sm">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/30 bg-brand/10 px-3.5 py-1 text-brand">
+              <Lock className="h-3.5 w-3.5" /> Read-Only Public Data
             </span>
             <span
-              className={`rounded-full border px-2.5 py-0.5 ${
+              className={`rounded-full border px-3.5 py-1 font-medium ${
                 online === null
-                  ? "border-line text-slate-500"
+                  ? "border-line text-slate-400"
                   : online
                     ? "border-brand/40 bg-brand/10 text-brand"
                     : "border-warn/40 bg-warn/10 text-warn"
@@ -76,7 +76,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">{children}</main>
+      <main className="w-full px-5 py-8 sm:px-8 lg:px-12">{children}</main>
     </div>
   );
 }
