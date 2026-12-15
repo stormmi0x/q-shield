@@ -3,13 +3,16 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Cpu, FlaskConical, Lock, Radar, Shield } from "lucide-react";
+import { BookOpen, Cpu, FlaskConical, Globe2, Layers, Lock, Radar, Shield } from "lucide-react";
 import { fetchHealth } from "@/lib/api";
 
 const NAV = [
-  { href: "/", label: "Address Exposure Scanner", icon: Radar },
-  { href: "/simulator", label: "Block-Size & TPS Simulator", icon: Cpu },
-  { href: "/lab", label: "Cryptography Lab", icon: FlaskConical },
+  { href: "/", label: "Address & Contract Scanner", icon: Radar },
+  { href: "/batch", label: "Batch Treasury", icon: Layers },
+  { href: "/simulator", label: "Protocol Simulator", icon: Cpu },
+  { href: "/chains", label: "8-Chain Readiness", icon: Globe2 },
+  { href: "/lab", label: "Crypto Lab", icon: FlaskConical },
+  { href: "/library", label: "Research Library", icon: BookOpen },
 ];
 
 export function Shell({ children }: { children: React.ReactNode }) {
@@ -33,7 +36,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               </div>
               <div>
                 <div className="text-sm font-bold tracking-[0.18em] text-brand">Q-SHIELD</div>
-                <div className="text-[11px] text-slate-500">On-Chain Quantum Exposure</div>
+                <div className="text-[11px] text-slate-500">Post-Quantum Security Platform</div>
               </div>
             </Link>
 

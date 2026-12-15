@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Cpu, Download } from "lucide-react";
-import { downloadReport, runSimulation, type SimulationResult } from "@/lib/api";
+import { AlertTriangle, Cpu, Download } from "lucide-react";
+import { runSimulation, simReportUrl, type SimulationResult } from "@/lib/api";
 import { MetricBarChart } from "@/components/charts/bar-chart";
 
 const ALGOS = [
@@ -18,6 +18,7 @@ export default function SimulatorPage() {
   const [algorithm, setAlgorithm] = useState("ml-dsa-44");
   const [hybridMode, setHybridMode] = useState(false);
   const [discount, setDiscount] = useState(0);
+  const [ethPrecompile, setEthPrecompile] = useState(true);
   const [sim, setSim] = useState<SimulationResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -27,47 +28,53 @@ export default function SimulatorPage() {
       algorithm,
       hybrid_mode: hybridMode,
       compression_discount_pct: discount,
+      eth_native_precompile: ethPrecompile,
     })
       .then((res) => {
         setSim(res);
         setError(null);
       })
       .catch((e: Error) => setError(e.message));
-  }, [chain, algorithm, hybridMode, discount]);
+  }, [chain, algorithm, hybridMode, discount, ethPrecompile]);
+
+  const reportParams = {
+    chain,
+    algorithm,
+    hybrid_mode: hybridMode,
+    compression_discount_pct: discount,
+    eth_native_precompile: ethPrecompile,
+  };
 
   return (
     <div className="w-full space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1">
           <div className="inline-flex items-center gap-1.5 rounded-full border border-cyan/30 bg-cyan/10 px-3 py-1 text-xs font-medium text-cyan">
-            <Cpu className="h-3.5 w-3.5" /> Exact NIST FIPS 204/205 Size Modeling
+            <Cpu className="h-3.5 w-3.5" /> Protocol-Aware Modeling (SegWit Weight · EVM Gas/EIP-7623 · Solana 1,232B MTU)
           </div>
           <h1 className="text-2xl font-bold text-slate-100">
-            PQC Block-Size & Throughput Impact Simulator
+            PQC Block-Size, Gas & Throughput Impact Simulator
           </h1>
           <p className="text-sm text-slate-400">
-            Model what happens to transaction sizes, block weight, effective TPS, and daily node
-            storage if Bitcoin, Ethereum, or Solana switches from 64-byte classical signatures to
-            post-quantum schemes.
+            Compare how Bitcoin SegWit weight units, Ethereum EVM gas & calldata pricing, and
+            Solana&apos;s hard 1,232-byte UDP packet MTU react to NIST post-quantum signatures.
           </p>
         </div>
 
         {sim && (
           <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => downloadReport("pdf", { simulation: sim })}
+            <a
+              href={simReportUrl("pdf", reportParams)}
               className="inline-flex items-center gap-1.5 rounded-lg border border-brand/40 bg-brand/10 px-3 py-1.5 text-xs font-medium text-brand hover:bg-brand/20"
             >
-              <Download className="h-3.5 w-3.5" /> Export PDF
-            </button>
-            <button
-              type="button"
-              onClick={() => downloadReport("csv", { simulation: sim })}
+              <Download className="h-3.5 w-3.5" /> Server-Verified PDF
+            </a>
+            <a
+              href={simReportUrl("csv", reportParams)}
               className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-3 py-1.5 text-xs font-medium text-slate-300 hover:border-brand"
             >
-              <Download className="h-3.5 w-3.5" /> Export CSV
-            </button>
+              <Download className="h-3.5 w-3.5" /> CSV
+            </a>
           </div>
         )}
       </div>
@@ -114,18 +121,28 @@ export default function SimulatorPage() {
           </select>
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-2.5">
           <label className="flex items-center gap-2 text-xs text-slate-200">
             <input
               type="checkbox"
               checked={hybridMode}
               onChange={(e) => setHybridMode(e.target.checked)}
             />
-            Hybrid Mode (ship Classical + PQ signatures together)
+            Hybrid Mode (ship Classical + PQ signatures)
           </label>
+          {chain === "ethereum" && (
+            <label className="flex items-center gap-2 text-xs text-cyan">
+              <input
+                type="checkbox"
+                checked={ethPrecompile}
+                onChange={(e) => setEthPrecompile(e.target.checked)}
+              />
+              Native EVM Precompile (uncheck for pure Solidity verifier gas)
+            </label>
+          )}
           <div>
             <div className="flex justify-between text-xs text-slate-400">
-              <span>Aggregation / Witness Compression</span>
+              <span>Aggregation / STARK Compression</span>
               <span className="font-mono text-brand">{discount}%</span>
             </div>
             <input
@@ -149,6 +166,23 @@ export default function SimulatorPage() {
 
       {sim && (
         <>
+          {sim.protocol_warnings.length > 0 && (
+            <div
+              className={`space-y-1.5 rounded-xl border p-4 text-xs ${
+                sim.exceeds_packet_mtu
+                  ? "border-danger/50 bg-danger/10 text-danger"
+                  : "border-warn/40 bg-warn/10 text-warn"
+              }`}
+            >
+              {sim.protocol_warnings.map((w) => (
+                <div key={w} className="flex items-start gap-2">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>{w}</span>
+                </div>
+              ))}
+            </div>
+          )}
+
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-xl border border-line bg-card p-4">
               <div className="text-xs text-slate-400">Tx Size Overhead</div>
@@ -160,7 +194,7 @@ export default function SimulatorPage() {
               </div>
             </div>
             <div className="rounded-xl border border-line bg-card p-4">
-              <div className="text-xs text-slate-400">Effective TPS (Fixed Block Limit)</div>
+              <div className="text-xs text-slate-400">Effective TPS (Protocol Limit)</div>
               <div className="mt-1 font-mono text-2xl font-bold text-warn">
                 {sim.projected_effective_tps}
               </div>
@@ -169,7 +203,7 @@ export default function SimulatorPage() {
               </div>
             </div>
             <div className="rounded-xl border border-line bg-card p-4">
-              <div className="text-xs text-slate-400">Projected Block Size (Same Tx Count)</div>
+              <div className="text-xs text-slate-400">Projected Raw Block Size</div>
               <div className="mt-1 font-mono text-2xl font-bold text-cyan">
                 {sim.projected_block_size_mb} MB
               </div>
@@ -178,7 +212,7 @@ export default function SimulatorPage() {
               </div>
             </div>
             <div className="rounded-xl border border-line bg-card p-4">
-              <div className="text-xs text-slate-400">Daily Chain Growth (Same Tx Count)</div>
+              <div className="text-xs text-slate-400">Daily Chain Growth</div>
               <div className="mt-1 font-mono text-2xl font-bold text-violet">
                 {sim.daily_growth_projected_gb} GB/day
               </div>
@@ -206,7 +240,7 @@ export default function SimulatorPage() {
             </div>
             <div className="rounded-xl border border-line bg-card p-5">
               <h2 className="mb-3 text-sm font-semibold text-slate-200">
-                Projected Effective TPS Under Fixed Block Budget ({sim.chain_name})
+                Projected Effective TPS Under Real Protocol Limits ({sim.chain_name})
               </h2>
               <MetricBarChart
                 data={sim.all_algorithms.map((a) => ({
@@ -222,6 +256,7 @@ export default function SimulatorPage() {
           </div>
 
           <div className="rounded-xl border border-line bg-card/70 p-4 text-xs text-slate-400">
+            <strong className="text-slate-200">Active model:</strong> {sim.protocol_model}.{" "}
             {sim.note}
           </div>
         </>

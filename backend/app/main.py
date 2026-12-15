@@ -3,9 +3,11 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.routes import router
 from app.core.config import settings
+from app.core.rate_limit import SecurityHeadersMiddleware
 
 app = FastAPI(title=settings.app_name, version=settings.app_version)
 
+app.add_middleware(SecurityHeadersMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,

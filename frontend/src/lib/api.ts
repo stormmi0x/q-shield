@@ -22,25 +22,71 @@ export interface SampleAddress {
   why_interesting: string;
 }
 
+export interface PrecompileFinding {
+  address_hex: string;
+  name: string;
+  quantum_note: string;
+}
+
+export interface SafeOwner {
+  address: string;
+  nonce: number;
+  pubkey_exposed: boolean;
+}
+
+export interface ContractAudit {
+  bytecode_bytes: number;
+  eip7702_delegate_target: string | null;
+  eip1967_implementation: string | null;
+  classical_precompiles: PrecompileFinding[];
+  safe_owners: SafeOwner[];
+}
+
 export interface AddressScanResult {
   chain: "bitcoin" | "ethereum";
   address: string;
   address_type: string;
+  checksum_status: string;
   exposure_level: ExposureLevel;
   exposure_score: number;
   pubkey_exposed_on_chain: boolean;
   balance_native: number;
   balance_unit: "BTC" | "ETH";
   outgoing_tx_count: number;
+  mempool_outgoing_count: number;
   incoming_tx_count: number | null;
   is_contract: boolean;
   is_eip7702_delegated: boolean;
+  contract_audit: ContractAudit | null;
+  cache_hit: boolean;
   data_source: string;
   checked_at_utc: string;
   summary: string;
   technical_evidence: string[];
   recommendations: string[];
   caveat: string;
+}
+
+export interface BatchItemResult {
+  input_address: string;
+  ok: boolean;
+  error: string | null;
+  result: AddressScanResult | null;
+}
+
+export interface BatchScanSummary {
+  total_requested: number;
+  succeeded: number;
+  failed: number;
+  exposed_count: number;
+  hash_protected_count: number;
+  contract_count: number;
+  btc_exposed: number;
+  btc_hash_protected: number;
+  eth_exposed: number;
+  eth_hash_protected: number;
+  eth_in_contracts: number;
+  items: BatchItemResult[];
 }
 
 export interface AlgorithmImpactPoint {
@@ -52,6 +98,7 @@ export interface AlgorithmImpactPoint {
   tx_size_multiplier: number;
   effective_tps: number;
   block_size_mb: number;
+  exceeds_packet_mtu: boolean;
 }
 
 export interface SimulationResult {
@@ -62,6 +109,8 @@ export interface SimulationResult {
   standard: string;
   hybrid_mode: boolean;
   compression_discount_pct: number;
+  eth_native_precompile: boolean;
+  protocol_model: string;
   baseline_tx_bytes: number;
   projected_tx_bytes: number;
   tx_size_multiplier: number;
@@ -72,8 +121,68 @@ export interface SimulationResult {
   tps_retention_pct: number;
   daily_growth_baseline_gb: number;
   daily_growth_projected_gb: number;
+  exceeds_packet_mtu: boolean;
+  protocol_warnings: string[];
   note: string;
   all_algorithms: AlgorithmImpactPoint[];
+}
+
+export interface ResearchLayer {
+  layer_type: string;
+  label: string;
+  algorithm: string;
+  cryptography_class: string;
+  quantum_exposure: string;
+  implementation_status: string;
+  details: string;
+  source_title: string;
+  source_url: string;
+  verified_at: string;
+}
+
+export interface ResearchMilestone {
+  id: string;
+  title: string;
+  date: string | null;
+  category: string;
+  status: string;
+  summary: string;
+  source_title: string;
+  source_url: string;
+  verified_at: string;
+}
+
+export interface ResearchNetwork {
+  slug: string;
+  name: string;
+  ticker: string;
+  consensus_family: string;
+  launch_year: number;
+  website: string;
+  summary: string;
+  primary_tx_algorithm: string;
+  primary_consensus_algorithm: string;
+  primary_pubkey_bytes: number;
+  primary_sig_bytes: number;
+  hybrid_support: boolean;
+  hybrid_notes: string;
+  pq_maturity: string;
+  posture_summary: string;
+  verified_at: string;
+  layers: ResearchLayer[];
+  milestones: ResearchMilestone[];
+}
+
+export interface LibraryArticle {
+  id: string;
+  title: string;
+  category: string;
+  reading_minutes: number;
+  summary: string;
+  sections: { heading: string; body: string }[];
+  key_takeaways: string[];
+  references: { title: string; url: string }[];
+  verified_at: string;
 }
 
 export interface LabAlgorithm {
@@ -161,17 +270,26 @@ export const scanAddress = (
     body: JSON.stringify({ address, chain }),
     signal,
   });
+export const scanBatch = (addresses: string[]) =>
+  req<BatchScanSummary>("/api/v1/scanner/batch", {
+    method: "POST",
+    body: JSON.stringify({ addresses }),
+  });
 
 export const runSimulation = (params: {
   chain: "bitcoin" | "ethereum" | "solana";
   algorithm: string;
   hybrid_mode: boolean;
   compression_discount_pct: number;
+  eth_native_precompile: boolean;
 }) =>
   req<SimulationResult>("/api/v1/simulator/run", {
     method: "POST",
     body: JSON.stringify(params),
   });
+
+export const fetchChains = () => req<ResearchNetwork[]>("/api/v1/chains");
+export const fetchLibrary = () => req<LibraryArticle[]>("/api/v1/library");
 
 export const fetchLabAlgorithms = () => req<LabAlgorithm[]>("/api/v1/lab/algorithms");
 export const runLabSign = (algorithm: string, message: string, tamper_message: boolean) =>
@@ -190,21 +308,29 @@ export const runLabBenchmark = (algorithms: string[], iterations: number) =>
     body: JSON.stringify({ algorithms, iterations }),
   });
 
-export async function downloadReport(
-  format: "pdf" | "csv",
-  payload: { scan?: AddressScanResult; simulation?: SimulationResult },
-) {
-  const res = await fetch(`${API_URL}/api/v1/reports/${format}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
+// Server-verified report URLs (no spoofable client-posted JSON)
+export const scanReportUrl = (fmt: "pdf" | "csv", address: string, chain = "auto") =>
+  `${API_URL}/api/v1/reports/scan/${fmt}?address=${encodeURIComponent(address)}&chain=${chain}`;
+
+export const simReportUrl = (
+  fmt: "pdf" | "csv",
+  params: {
+    chain: string;
+    algorithm: string;
+    hybrid_mode: boolean;
+    compression_discount_pct: number;
+    eth_native_precompile: boolean;
+  },
+) => {
+  const qs = new URLSearchParams({
+    chain: params.chain,
+    algorithm: params.algorithm,
+    hybrid_mode: String(params.hybrid_mode),
+    compression_discount_pct: String(params.compression_discount_pct),
+    eth_native_precompile: String(params.eth_native_precompile),
   });
-  if (!res.ok) throw new Error(`Export failed (${res.status})`);
-  const blob = await res.blob();
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `q-shield-report.${format}`;
-  a.click();
-  URL.revokeObjectURL(url);
-}
+  return `${API_URL}/api/v1/reports/simulator/${fmt}?${qs.toString()}`;
+};
+
+export const chainsCsvUrl = (slugs: string[]) =>
+  `${API_URL}/api/v1/reports/chains/csv?networks=${slugs.join(",")}`;

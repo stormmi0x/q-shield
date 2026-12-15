@@ -29,6 +29,26 @@ class SampleAddress(BaseModel):
     why_interesting: str
 
 
+class PrecompileFindingOut(BaseModel):
+    address_hex: str
+    name: str
+    quantum_note: str
+
+
+class SafeOwnerOut(BaseModel):
+    address: str
+    nonce: int
+    pubkey_exposed: bool
+
+
+class ContractAuditOut(BaseModel):
+    bytecode_bytes: int
+    eip7702_delegate_target: str | None = None
+    eip1967_implementation: str | None = None
+    classical_precompiles: list[PrecompileFindingOut] = []
+    safe_owners: list[SafeOwnerOut] = []
+
+
 class AddressScanRequest(BaseModel):
     address: str = Field(min_length=10, max_length=128)
     chain: Literal["auto", "bitcoin", "ethereum"] = "auto"
@@ -38,15 +58,19 @@ class AddressScanResult(BaseModel):
     chain: Chain
     address: str
     address_type: str
+    checksum_status: str
     exposure_level: ExposureLevel
     exposure_score: int = Field(ge=0, le=100)
     pubkey_exposed_on_chain: bool
     balance_native: float
     balance_unit: Literal["BTC", "ETH"]
     outgoing_tx_count: int
+    mempool_outgoing_count: int = 0
     incoming_tx_count: int | None = None
     is_contract: bool = False
     is_eip7702_delegated: bool = False
+    contract_audit: ContractAuditOut | None = None
+    cache_hit: bool = False
     data_source: str
     checked_at_utc: str
     summary: str
@@ -55,11 +79,38 @@ class AddressScanResult(BaseModel):
     caveat: str
 
 
+class BatchScanRequest(BaseModel):
+    addresses: list[str] = Field(min_length=1, max_length=20)
+
+
+class BatchItemResult(BaseModel):
+    input_address: str
+    ok: bool
+    error: str | None = None
+    result: AddressScanResult | None = None
+
+
+class BatchScanSummary(BaseModel):
+    total_requested: int
+    succeeded: int
+    failed: int
+    exposed_count: int
+    hash_protected_count: int
+    contract_count: int
+    btc_exposed: float
+    btc_hash_protected: float
+    eth_exposed: float
+    eth_hash_protected: float
+    eth_in_contracts: float
+    items: list[BatchItemResult]
+
+
 class SimulationRequest(BaseModel):
     chain: SimChain = "bitcoin"
     algorithm: str = "ml-dsa-44"
     hybrid_mode: bool = False
     compression_discount_pct: int = Field(default=0, ge=0, le=75)
+    eth_native_precompile: bool = True
 
 
 class AlgorithmImpactPoint(BaseModel):
@@ -71,6 +122,7 @@ class AlgorithmImpactPoint(BaseModel):
     tx_size_multiplier: float
     effective_tps: float
     block_size_mb: float
+    exceeds_packet_mtu: bool = False
 
 
 class SimulationResult(BaseModel):
@@ -81,6 +133,8 @@ class SimulationResult(BaseModel):
     standard: str
     hybrid_mode: bool
     compression_discount_pct: int
+    eth_native_precompile: bool
+    protocol_model: str
     baseline_tx_bytes: int
     projected_tx_bytes: int
     tx_size_multiplier: float
@@ -91,6 +145,8 @@ class SimulationResult(BaseModel):
     tps_retention_pct: float
     daily_growth_baseline_gb: float
     daily_growth_projected_gb: float
+    exceeds_packet_mtu: bool
+    protocol_warnings: list[str]
     note: str
     all_algorithms: list[AlgorithmImpactPoint]
 
@@ -150,7 +206,7 @@ class LabKemResult(BaseModel):
 
 class LabBenchmarkRequest(BaseModel):
     algorithms: list[str] = Field(min_length=1, max_length=7)
-    iterations: int = Field(default=5, ge=1, le=15)
+    iterations: int = Field(default=5, ge=1, le=10)
 
 
 class LabBenchmarkRow(BaseModel):
@@ -169,8 +225,3 @@ class LabBenchmarkRow(BaseModel):
 class LabBenchmarkResult(BaseModel):
     disposable_educational_only: Literal[True]
     results: list[LabBenchmarkRow]
-
-
-class ReportRequest(BaseModel):
-    scan: AddressScanResult | None = None
-    simulation: SimulationResult | None = None

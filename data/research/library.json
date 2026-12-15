@@ -1,0 +1,115 @@
+[
+  {
+    "id": "quantum-threats-blockchains",
+    "title": "Quantum Computing and Blockchain Cryptography: What Is Actually at Risk?",
+    "category": "Threat model",
+    "reading_minutes": 5,
+    "summary": "Today's quantum computers are far too small to break blockchain cryptography. The concern is a future, large, error-corrected machine, and what it could do to exposed public keys.",
+    "sections": [
+      {"heading": "Today versus the future", "body": "Current quantum computers are small and noisy. Breaking the elliptic-curve signatures used by most blockchains would need a cryptographically relevant quantum computer (CRQC) with a very large number of error-corrected qubits. No such machine is known to exist today. When one might exist is an estimate, not a fact."},
+      {"heading": "What a CRQC would threaten", "body": "Shor's algorithm could derive a private key from a public key for ECDSA, Schnorr, Ed25519, BLS and similar schemes. So the key question for each blockchain is: where is a public key visible, and for how long?"},
+      {"heading": "Exposed versus hashed keys", "body": "Some address formats publish only a hash of the public key until the coins are spent. That hides the key until the first spend. Other formats expose the key directly. This is why exposure differs between layers and address types, and why this project assesses each layer separately."},
+      {"heading": "Harvest now, decrypt later", "body": "Encrypted traffic can be recorded today and decrypted later. That risk applies mainly to key exchange (confidentiality), which is why NIST standardised ML-KEM. Blockchain signatures protect authorisation, which is a different problem: a signature must be forgeable at the time it matters."}
+    ],
+    "key_takeaways": [
+      "No quantum computer today can break blockchain signatures.",
+      "The risk is tied to where public keys are exposed.",
+      "Timelines for a CRQC are estimates and should never be presented as facts."
+    ],
+    "references": [
+      {"title": "NIST Post-Quantum Cryptography project", "url": "https://csrc.nist.gov/projects/post-quantum-cryptography"}
+    ],
+    "verified_at": "2026-12-15"
+  },
+  {
+    "id": "shors-algorithm",
+    "title": "Shor's Algorithm Explained",
+    "category": "Algorithms",
+    "reading_minutes": 5,
+    "summary": "Shor's algorithm lets a large quantum computer solve factoring and discrete-logarithm problems efficiently, which breaks RSA and elliptic-curve cryptography.",
+    "sections": [
+      {"heading": "The hard problems behind today's signatures", "body": "RSA relies on the difficulty of factoring large numbers. Elliptic-curve schemes (ECDSA, Schnorr, Ed25519, Sr25519) rely on the elliptic-curve discrete logarithm problem. Classical computers have no known efficient way to solve either."},
+      {"heading": "What Shor's algorithm changes", "body": "Peter Shor showed in 1994 that a quantum computer can solve both problems in polynomial time. Given a public key, a large enough quantum computer could compute the matching private key."},
+      {"heading": "Which blockchain primitives are affected", "body": "Any scheme based on elliptic curves or pairings is affected in principle, including secp256k1, Ed25519, Sr25519 and BLS12-381, and pairing-based commitments such as KZG. Making keys longer does not fix this, because the attack is not brute force."},
+      {"heading": "What is not affected the same way", "body": "Hash-based signatures and hash functions do not rely on these problems. Lattice-based schemes such as ML-DSA rely on different assumptions that are not known to be broken by Shor's algorithm."}
+    ],
+    "key_takeaways": [
+      "Shor's algorithm breaks factoring and discrete-log based cryptography.",
+      "Longer classical keys do not help.",
+      "Replacing the signature scheme is the fix."
+    ],
+    "references": [
+      {"title": "NIST FIPS 204 (ML-DSA)", "url": "https://csrc.nist.gov/pubs/fips/204/final"},
+      {"title": "NIST Post-Quantum Cryptography project", "url": "https://csrc.nist.gov/projects/post-quantum-cryptography"}
+    ],
+    "verified_at": "2026-12-15"
+  },
+  {
+    "id": "grovers-algorithm",
+    "title": "Grover's Algorithm Explained",
+    "category": "Algorithms",
+    "reading_minutes": 4,
+    "summary": "Grover's algorithm speeds up brute-force search quadratically. That weakens hash functions much less than Shor's algorithm weakens elliptic curves.",
+    "sections": [
+      {"heading": "Quadratic, not exponential", "body": "Searching N possibilities classically takes about N steps. Grover's algorithm needs about the square root of N. For a 256-bit search space that reduces the effort from about 2^256 to about 2^128 quantum operations."},
+      {"heading": "Impact on hashing", "body": "Hash functions such as SHA-256 are therefore generally considered to keep a large security margin against Grover-style attacks, which is why hash-based designs are widely used for post-quantum schemes."},
+      {"heading": "Impact on proof of work", "body": "Grover's algorithm could in theory speed up mining, but the speed-up is quadratic and quantum operations are expected to be slow and costly, so the practical effect is debated. Treat any specific claim here as an estimate."}
+    ],
+    "key_takeaways": [
+      "Grover gives a quadratic speed-up, not a break.",
+      "Hash-based security remains comparatively strong.",
+      "Practical effects on mining are uncertain."
+    ],
+    "references": [
+      {"title": "NIST Post-Quantum Cryptography project", "url": "https://csrc.nist.gov/projects/post-quantum-cryptography"}
+    ],
+    "verified_at": "2026-12-15"
+  },
+  {
+    "id": "nist-pqc-standards",
+    "title": "NIST Post-Quantum Standards: FIPS 203, 204, 205 and RFC 8391",
+    "category": "Standards",
+    "reading_minutes": 6,
+    "summary": "NIST finalised three post-quantum standards in August 2024. One is for key establishment and two are for digital signatures.",
+    "sections": [
+      {"heading": "FIPS 203: ML-KEM (key establishment)", "body": "ML-KEM is a key-encapsulation mechanism. Two parties use it to agree a shared secret. It is NOT a digital signature scheme and cannot sign transactions. Public key sizes are 800, 1184 and 1568 bytes for ML-KEM-512, -768 and -1024."},
+      {"heading": "FIPS 204: ML-DSA (lattice signatures)", "body": "ML-DSA is a digital signature scheme. ML-DSA-44 has a 1312-byte public key and a 2420-byte signature; ML-DSA-65 uses 1952 and 3309 bytes; ML-DSA-87 uses 2592 and 4627 bytes. Compare this with 64-byte Ed25519 signatures."},
+      {"heading": "FIPS 205: SLH-DSA (hash-based signatures)", "body": "SLH-DSA is a stateless hash-based signature scheme. Public keys are small (32 bytes for the 128-bit sets) but signatures are large, for example 7856 bytes for SLH-DSA-SHA2-128s."},
+      {"heading": "RFC 8391: XMSS (stateful hash-based)", "body": "XMSS is a stateful hash-based scheme standardised by the IETF and covered by NIST SP 800-208. Each one-time key must be used once, so losing or reusing state can break security. QRL mainnet uses XMSS."},
+      {"heading": "Falcon", "body": "Falcon produces compact lattice signatures (666 bytes for Falcon-512). NIST has selected it for standardisation as FN-DSA; this site treats it as a draft standard."}
+    ],
+    "key_takeaways": [
+      "ML-KEM is for key establishment, not signatures.",
+      "Post-quantum signatures are many times larger than 64-byte classical ones.",
+      "Stateful schemes like XMSS need careful state management."
+    ],
+    "references": [
+      {"title": "NIST FIPS 203", "url": "https://csrc.nist.gov/pubs/fips/203/final"},
+      {"title": "NIST FIPS 204", "url": "https://csrc.nist.gov/pubs/fips/204/final"},
+      {"title": "NIST FIPS 205", "url": "https://csrc.nist.gov/pubs/fips/205/final"},
+      {"title": "RFC 8391 (XMSS)", "url": "https://datatracker.ietf.org/doc/html/rfc8391"}
+    ],
+    "verified_at": "2026-12-15"
+  },
+  {
+    "id": "layer-by-layer-readiness",
+    "title": "Why One Post-Quantum Feature Does Not Make a Blockchain Quantum-Safe",
+    "category": "Methodology",
+    "reading_minutes": 4,
+    "summary": "A blockchain uses cryptography in many places. Q-Chain Explorer evaluates each layer on its own and never gives a single quantum-safe label.",
+    "sections": [
+      {"heading": "Five layers", "body": "We assess transaction signatures, consensus signatures, wallet and account systems, smart-contract dependencies, and migration readiness separately. A network can be strong in one layer and fully classical in another."},
+      {"heading": "Status matters", "body": "Every item is labelled production, testnet, experimental, proposed, research or planned. A proposal is not a deployed feature, and an opt-in feature is not the same as protection for every user."},
+      {"heading": "Cost of migration", "body": "Post-quantum signatures and keys are larger, which affects block space, bandwidth and fees. Migration also needs wallets, exchanges and users to move funds, which takes coordination."}
+    ],
+    "key_takeaways": [
+      "Evaluate each layer separately.",
+      "Distinguish deployed, opt-in and proposed features.",
+      "Unknown evidence is shown as unknown, never as safe."
+    ],
+    "references": [
+      {"title": "NIST Post-Quantum Cryptography project", "url": "https://csrc.nist.gov/projects/post-quantum-cryptography"}
+    ],
+    "verified_at": "2026-12-15"
+  }
+]

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
+  Code2,
   Download,
   Radar,
   Search,
@@ -11,9 +12,9 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import {
-  downloadReport,
   fetchSamples,
   scanAddress,
+  scanReportUrl,
   type AddressScanResult,
   type ExposureLevel,
   type SampleAddress,
@@ -31,7 +32,7 @@ const LEVEL_UI: Record<ExposureLevel, { label: string; badge: string; bar: strin
     bar: "bg-brand",
   },
   smart_contract_dependent: {
-    label: "SMART CONTRACT (VERIFY LOGIC)",
+    label: "SMART CONTRACT AUDIT",
     badge: "border-cyan/40 bg-cyan/15 text-cyan",
     bar: "bg-cyan",
   },
@@ -60,16 +61,13 @@ export default function ScannerPage() {
 
   useEffect(() => {
     fetchSamples().then(setSamples).catch(() => {});
-    return () => {
-      abortRef.current?.abort();
-    };
+    return () => abortRef.current?.abort();
   }, []);
 
   const run = async (addrOverride?: string, chainOverride?: "auto" | "bitcoin" | "ethereum") => {
     const target = (addrOverride ?? address).trim();
     if (!target) return;
 
-    // Cancel any previous in-flight scan so stale responses can never overwrite newer ones
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
@@ -98,19 +96,19 @@ export default function ScannerPage() {
 
   return (
     <div className="w-full space-y-6">
-      {/* Hero */}
       <div className="space-y-2">
         <div className="inline-flex items-center gap-1.5 rounded-full border border-brand/30 bg-brand/10 px-3 py-1 text-xs font-medium text-brand">
-          <Radar className="h-3.5 w-3.5" /> Live Mainnet Inspection (Bitcoin & Ethereum)
+          <Radar className="h-3.5 w-3.5" /> Live Mainnet Inspection (Bitcoin P2PK/Mempool + Ethereum EVM Bytecode & EIP-7702)
         </div>
         <h1 className="text-2xl font-bold tracking-tight text-slate-100 sm:text-3xl">
-          On-Chain Quantum Exposure Scanner
+          On-Chain Quantum Exposure & Contract Crypto Scanner
         </h1>
         <p className="text-sm text-slate-400">
-          Paste any public <strong className="text-slate-200">Bitcoin</strong> or{" "}
-          <strong className="text-slate-200">Ethereum</strong> address to inspect live on-chain
-          history and see whether its raw <code className="font-mono text-cyan">secp256k1</code>{" "}
-          public key is already exposed to a future quantum attacker or still hidden behind a hash.
+          Inspect live <strong className="text-slate-200">Bitcoin</strong> addresses (Base58Check/Bech32m
+          checksums, P2PK/Taproot exposure, mempool spends) and{" "}
+          <strong className="text-slate-200">Ethereum</strong> accounts & contracts (EOA nonce,
+          EIP-7702 delegate targets, EIP-1967 proxies, EVM bytecode classical precompiles{" "}
+          <code className="font-mono text-cyan">ecrecover/BN254/KZG</code>, and Gnosis Safe owners).
         </p>
       </div>
 
@@ -156,10 +154,9 @@ export default function ScannerPage() {
         </form>
 
         <p className="mt-2.5 text-xs text-slate-500">
-          Read-only public check. Never paste seed phrases or private keys (automatically rejected).
+          Read-only public inspection with cryptographic checksum verification. Private keys and seed phrases are blocked.
         </p>
 
-        {/* Quick 1-click real mainnet samples */}
         {samples.length > 0 && (
           <div className="mt-4 border-t border-line/70 pt-4">
             <div className="mb-2 text-xs font-medium uppercase tracking-wider text-slate-400">
@@ -176,8 +173,8 @@ export default function ScannerPage() {
                     run(s.address, "auto");
                   }}
                   className={`rounded-xl border p-3 text-left transition ${
-                    (result?.address.toLowerCase() === s.address.toLowerCase() ||
-                      scanningTarget?.toLowerCase() === s.address.toLowerCase())
+                    result?.address.toLowerCase() === s.address.toLowerCase() ||
+                    scanningTarget?.toLowerCase() === s.address.toLowerCase()
                       ? "border-brand bg-brand/10"
                       : "border-line bg-canvas/70 hover:border-brand/50"
                   }`}
@@ -201,8 +198,7 @@ export default function ScannerPage() {
         <div className="flex items-center gap-3 rounded-xl border border-brand/30 bg-card p-5 text-sm text-slate-300">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-brand border-t-transparent" />
           <span>
-            Querying live mainnet for{" "}
-            <code className="font-mono text-cyan">{scanningTarget}</code>…
+            Querying live mainnet for <code className="font-mono text-cyan">{scanningTarget}</code>…
           </span>
         </div>
       )}
@@ -214,9 +210,8 @@ export default function ScannerPage() {
         </div>
       )}
 
-      {/* Live Scan Result */}
       {result && (
-        <div className="w-full rounded-2xl border border-line bg-card p-6">
+        <div className="w-full rounded-2xl border border-line bg-card p-6 space-y-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex-1 space-y-2">
               <div className="flex flex-wrap items-center gap-2">
@@ -231,6 +226,14 @@ export default function ScannerPage() {
                   {result.chain}
                 </span>
                 <span className="text-xs text-slate-400">{result.address_type}</span>
+                <span className="rounded bg-white/5 px-2 py-0.5 font-mono text-[10px] text-slate-400">
+                  {result.checksum_status}
+                </span>
+                {result.cache_hit && (
+                  <span className="rounded bg-brand/10 px-2 py-0.5 font-mono text-[10px] text-brand">
+                    30s cache
+                  </span>
+                )}
               </div>
               <div className="break-all font-mono text-sm text-slate-100">{result.address}</div>
               <p className="text-sm text-slate-300">{result.summary}</p>
@@ -245,34 +248,30 @@ export default function ScannerPage() {
                 </div>
               </div>
               <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => downloadReport("pdf", { scan: result })}
+                <a
+                  href={scanReportUrl("pdf", result.address, result.chain)}
                   className="inline-flex items-center gap-1 rounded-lg border border-brand/40 bg-brand/10 px-3 py-1.5 text-xs font-medium text-brand hover:bg-brand/20"
                 >
-                  <Download className="h-3.5 w-3.5" /> PDF Report
-                </button>
-                <button
-                  type="button"
-                  onClick={() => downloadReport("csv", { scan: result })}
+                  <Download className="h-3.5 w-3.5" /> Server-Verified PDF
+                </a>
+                <a
+                  href={scanReportUrl("csv", result.address, result.chain)}
                   className="inline-flex items-center gap-1 rounded-lg border border-line bg-canvas px-3 py-1.5 text-xs font-medium text-slate-300 hover:border-brand"
                 >
                   <Download className="h-3.5 w-3.5" /> CSV
-                </button>
+                </a>
               </div>
             </div>
           </div>
 
-          {/* Score bar */}
-          <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-canvas">
+          <div className="h-2 w-full overflow-hidden rounded-full bg-canvas">
             <div
               className={`h-full transition-all ${LEVEL_UI[result.exposure_level].bar}`}
               style={{ width: `${result.exposure_score}%` }}
             />
           </div>
 
-          {/* Telemetry row */}
-          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-xl border border-line bg-canvas/70 p-3">
               <div className="text-xs text-slate-500">Public Key On-Chain</div>
               <div className="mt-1 flex items-center gap-1.5 text-sm font-semibold">
@@ -296,10 +295,11 @@ export default function ScannerPage() {
             </div>
             <div className="rounded-xl border border-line bg-canvas/70 p-3">
               <div className="text-xs text-slate-500">
-                {result.chain === "bitcoin" ? "Spent Outputs" : "Outgoing Nonce"}
+                {result.chain === "bitcoin" ? "Spent Outputs (Mempool)" : "Outgoing Nonce"}
               </div>
               <div className="mt-1 font-mono text-sm font-semibold text-cyan">
                 {result.outgoing_tx_count.toLocaleString()}
+                {result.chain === "bitcoin" ? ` (${result.mempool_outgoing_count} pending)` : ""}
               </div>
             </div>
             <div className="rounded-xl border border-line bg-canvas/70 p-3">
@@ -308,8 +308,88 @@ export default function ScannerPage() {
             </div>
           </div>
 
-          {/* Evidence & Recommendations */}
-          <div className="mt-5 grid gap-4 lg:grid-cols-2">
+          {/* Real EVM Contract / EIP-7702 / Safe Deep Audit Panel */}
+          {result.contract_audit && (
+            <div className="rounded-xl border border-cyan/30 bg-cyan/5 p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-cyan">
+                  <Code2 className="h-4 w-4" /> EVM Bytecode & Delegation Crypto Audit
+                </div>
+                <span className="font-mono text-xs text-slate-400">
+                  Scanned {result.contract_audit.bytecode_bytes.toLocaleString()} bytes of bytecode
+                </span>
+              </div>
+
+              {result.contract_audit.eip7702_delegate_target && (
+                <div className="text-xs text-slate-300">
+                  <strong className="text-slate-100">EIP-7702 Delegate Target:</strong>{" "}
+                  <code className="font-mono text-cyan">
+                    {result.contract_audit.eip7702_delegate_target}
+                  </code>
+                </div>
+              )}
+              {result.contract_audit.eip1967_implementation && (
+                <div className="text-xs text-slate-300">
+                  <strong className="text-slate-100">EIP-1967 Proxy Implementation:</strong>{" "}
+                  <code className="font-mono text-cyan">
+                    {result.contract_audit.eip1967_implementation}
+                  </code>
+                </div>
+              )}
+
+              <div>
+                <div className="mb-1.5 text-xs font-medium text-slate-300">
+                  Classical Cryptographic Precompiles Detected in Bytecode:
+                </div>
+                {result.contract_audit.classical_precompiles.length > 0 ? (
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {result.contract_audit.classical_precompiles.map((p) => (
+                      <div
+                        key={p.address_hex}
+                        className="rounded-lg border border-warn/40 bg-canvas/80 p-2.5 text-xs"
+                      >
+                        <div className="font-mono font-semibold text-warn">{p.name}</div>
+                        <div className="mt-0.5 text-[11px] text-slate-400">{p.quantum_note}</div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-xs text-brand">
+                    No direct ecrecover (0x01), BN254 (0x06–0x08), KZG (0x0a), or BLS12-381 precompile call patterns detected.
+                  </div>
+                )}
+              </div>
+
+              {result.contract_audit.safe_owners.length > 0 && (
+                <div>
+                  <div className="mb-1.5 text-xs font-medium text-slate-300">
+                    Gnosis Safe Signer Owners ({result.contract_audit.safe_owners.length}):
+                  </div>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {result.contract_audit.safe_owners.map((o) => (
+                      <div
+                        key={o.address}
+                        className="flex items-center justify-between rounded-lg border border-line bg-canvas/80 px-3 py-2 text-xs"
+                      >
+                        <span className="truncate font-mono text-slate-200">{o.address}</span>
+                        <span
+                          className={`ml-2 shrink-0 rounded px-2 py-0.5 font-mono text-[10px] ${
+                            o.pubkey_exposed
+                              ? "bg-danger/15 text-danger"
+                              : "bg-brand/15 text-brand"
+                          }`}
+                        >
+                          {o.pubkey_exposed ? `Exposed (nonce ${o.nonce})` : "Nonce 0"}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="grid gap-4 lg:grid-cols-2">
             <div className="rounded-xl border border-line/80 bg-canvas/50 p-4">
               <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-cyan">
                 On-Chain Technical Evidence
@@ -335,7 +415,7 @@ export default function ScannerPage() {
             </div>
           </div>
 
-          <p className="mt-4 text-xs text-slate-500">{result.caveat}</p>
+          <p className="text-xs text-slate-500">{result.caveat}</p>
         </div>
       )}
     </div>
