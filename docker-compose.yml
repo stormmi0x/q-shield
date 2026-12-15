@@ -1,0 +1,17 @@
+services:
+  backend:
+    build: ./backend
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      CORS_ORIGINS: http://localhost:3002
+    ports:
+      - "8002:8002"
+
+  frontend:
+    build: ./frontend
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8002
+    ports:
+      - "3002:3002"
+    depends_on:
+      - backend

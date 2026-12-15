@@ -1,0 +1,20 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background-color: #050b0e;
+  color: #e2e8f0;
+}
+
+.bg-shield-grid {
+  background-image:
+    radial-gradient(circle at 20% 0%, rgba(16, 185, 129, 0.08), transparent 45%),
+    linear-gradient(rgba(16, 185, 129, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(16, 185, 129, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 36px 36px, 36px 36px;
+}
