@@ -2,8 +2,6 @@
 
 **Q-Shield** combines live on-chain quantum public-key & EVM smart-contract auditing, batch DAO treasury scanning, protocol-aware PQC block-size/gas/MTU simulation, live NIST post-quantum cryptography execution (`ML-DSA`, `ML-KEM`), and an evidence-cited 8-chain readiness hub into one focused open-source tool.
 
-> **Independent repository:** Lives at `/home/abin/Q-Shield` (`abinSTORM/q-shield`, ports `3002` / `8002`) — completely separate from RobinShield.
->
 > **Strict read-only safety:** Never asks for private keys or seed phrases (actively blocked), never connects to wallets, and never broadcasts transactions.
 
 ## Modules
@@ -22,13 +20,13 @@
 
 ```bash
 # Backend (FastAPI on port 8002)
-cd /home/abin/Q-Shield/backend
+cd backend
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8002 --reload
 
 # Frontend (Next.js on port 3002)
-cd /home/abin/Q-Shield/frontend
+cd frontend
 npm install
 npx next dev -p 3002
 ```
@@ -37,6 +35,6 @@ Open **http://localhost:3002** (API docs: **http://localhost:8002/docs**).
 
 ## Tests, Lint & Security Checks
 ```bash
-cd /home/abin/Q-Shield/backend && .venv/bin/ruff check . && .venv/bin/pytest -v
-cd /home/abin/Q-Shield/frontend && npm run typecheck && npm run build && npm audit --omit=dev
+cd backend && .venv/bin/ruff check . && .venv/bin/pytest -v
+cd frontend && npm run typecheck && npm run build && npm audit --omit=dev
 ```
