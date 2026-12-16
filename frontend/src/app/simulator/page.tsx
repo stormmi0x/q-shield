@@ -152,7 +152,7 @@ export default function SimulatorPage() {
               step={5}
               value={discount}
               onChange={(e) => setDiscount(Number(e.target.value))}
-              className="mt-1 w-full accent-emerald-500"
+              className="mt-1 w-full accent-brand"
             />
           </div>
         </div>

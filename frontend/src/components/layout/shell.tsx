@@ -107,14 +107,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 status === "checking"
                   ? "border-line text-slate-400"
                   : status === "live"
-                    ? "border-brand/40 bg-brand/10 text-brand"
+                    ? "border-safe/40 bg-safe/10 text-safe"
                     : "border-warn/40 bg-warn/10 text-warn"
               }`}
             >
               <span
                 className={`h-2 w-2 rounded-full ${
                   status === "live"
-                    ? "bg-brand"
+                    ? "bg-safe"
                     : status === "waking"
                       ? "bg-warn animate-pulse"
                       : "bg-slate-400"

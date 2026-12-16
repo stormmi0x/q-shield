@@ -7,14 +7,15 @@ html {
 }
 
 body {
-  background-color: #050b0e;
+  background-color: #070711;
   color: #e2e8f0;
 }
 
 .bg-shield-grid {
   background-image:
-    radial-gradient(circle at 20% 0%, rgba(16, 185, 129, 0.08), transparent 45%),
-    linear-gradient(rgba(16, 185, 129, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(16, 185, 129, 0.03) 1px, transparent 1px);
-  background-size: 100% 100%, 36px 36px, 36px 36px;
+    radial-gradient(circle at 18% 0%, rgba(139, 92, 246, 0.16), transparent 46%),
+    radial-gradient(circle at 82% 8%, rgba(34, 211, 238, 0.08), transparent 40%),
+    linear-gradient(rgba(167, 139, 250, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(167, 139, 250, 0.035) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
 }

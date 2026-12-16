@@ -6,14 +6,15 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        canvas: "#050b0e",
-        card: "#0a141a",
-        line: "#162a35",
-        brand: "#10b981",
+        canvas: "#070711",
+        card: "#0e0f1c",
+        line: "#22243d",
+        brand: "#a78bfa",
+        safe: "#10b981",
         cyan: "#22d3ee",
         warn: "#f59e0b",
         danger: "#f43f5e",
-        violet: "#a78bfa",
+        violet: "#c4b5fd",
       },
       fontFamily: {
         sans: ["ui-sans-serif", "system-ui", "Segoe UI", "Roboto", "sans-serif"],

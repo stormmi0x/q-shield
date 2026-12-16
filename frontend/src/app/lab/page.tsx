@@ -133,7 +133,7 @@ export default function LabPage() {
             type="button"
             onClick={doSign}
             disabled={busy !== null}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-canvas hover:bg-emerald-400"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-canvas hover:bg-violet"
           >
             <Play className="h-3.5 w-3.5" />{" "}
             {busy === "sign" ? "Running..." : "Keygen + Sign + Verify"}

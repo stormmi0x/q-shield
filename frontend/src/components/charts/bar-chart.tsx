@@ -40,7 +40,7 @@ export function MetricBarChart({
   unit,
   highlightName,
   defaultColor = "#22d3ee",
-  highlightColor = "#10b981",
+  highlightColor = "#a78bfa",
 }: {
   data: { name: string; value: number }[];
   unit: string;
@@ -52,7 +52,7 @@ export function MetricBarChart({
     <div className="h-64 w-full">
       <ResponsiveContainer>
         <BarChart data={data} margin={{ left: 0, right: 8, top: 10 }}>
-          <CartesianGrid stroke="#162a35" vertical={false} />
+          <CartesianGrid stroke="#22243d" vertical={false} />
           <XAxis dataKey="name" tick={AXIS} interval={0} />
           <YAxis tick={AXIS} />
           <Tooltip content={<CustomTooltip unit={unit} />} cursor={{ fill: "rgba(255,255,255,0.03)" }} />

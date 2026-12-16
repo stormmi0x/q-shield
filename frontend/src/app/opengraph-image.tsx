@@ -22,7 +22,7 @@ export default function OpenGraphImage() {
           justifyContent: "space-between",
           padding: "56px 64px",
           background:
-            "radial-gradient(circle at 18% 15%, #0a3328 0%, #071014 55%, #05080b 100%)",
+            "radial-gradient(circle at 18% 15%, #241354 0%, #0d0d1d 55%, #070711 100%)",
           color: "#f8fafc",
           fontFamily: "sans-serif",
         }}
@@ -33,14 +33,14 @@ export default function OpenGraphImage() {
               width: 56,
               height: 56,
               borderRadius: 14,
-              background: "rgba(16, 185, 129, 0.16)",
-              border: "2px solid rgba(52, 211, 153, 0.55)",
+              background: "rgba(167, 139, 250, 0.16)",
+              border: "2px solid rgba(167, 139, 250, 0.6)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               fontSize: 22,
               fontWeight: 800,
-              color: "#34d399",
+              color: "#c4b5fd",
             }}
           >
             PQ
@@ -56,7 +56,7 @@ export default function OpenGraphImage() {
             >
               POSTQSCAN
             </span>
-            <span style={{ fontSize: 16, color: "#6ee7b7" }}>
+            <span style={{ fontSize: 16, color: "#c4b5fd" }}>
               Post-Quantum Blockchain Security Scanner
             </span>
           </div>
@@ -94,7 +94,7 @@ export default function OpenGraphImage() {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            borderTop: "1px solid rgba(148, 163, 184, 0.2)",
+            borderTop: "1px solid rgba(167, 139, 250, 0.25)",
             paddingTop: 24,
           }}
         >
@@ -109,9 +109,9 @@ export default function OpenGraphImage() {
                 style={{
                   padding: "8px 16px",
                   borderRadius: 999,
-                  background: "rgba(16, 185, 129, 0.12)",
-                  border: "1px solid rgba(52, 211, 153, 0.35)",
-                  color: "#a7f3d0",
+                  background: "rgba(167, 139, 250, 0.14)",
+                  border: "1px solid rgba(167, 139, 250, 0.4)",
+                  color: "#ddd6fe",
                   fontSize: 16,
                   fontWeight: 600,
                 }}
@@ -120,7 +120,7 @@ export default function OpenGraphImage() {
               </div>
             ))}
           </div>
-          <span style={{ fontSize: 18, color: "#cbd5e1", fontWeight: 600 }}>
+          <span style={{ fontSize: 18, color: "#22d3ee", fontWeight: 600 }}>
             postqscan.vercel.app
           </span>
         </div>
