@@ -179,7 +179,7 @@ export default function ScannerPage() {
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-10 sm:space-y-12">
-      {/* Centered Explorer Search Hero (Distinct from RobinShield) */}
+      {/* Centered Explorer Search Hero */}
       <section className="mx-auto max-w-2xl pt-2 text-center sm:pt-6">
         <h1 className="text-2xl font-semibold tracking-[-0.025em] text-white sm:text-4xl">
           Post-Quantum Address Explorer
@@ -274,7 +274,7 @@ export default function ScannerPage() {
         </div>
       )}
 
-      {/* Tabbed Inspection Workspace (Super Compact on iOS, Distinct from RobinShield) */}
+      {/* Tabbed Inspection Workspace */}
       {result && meta && (
         <section
           ref={resultRef}
@@ -533,7 +533,7 @@ export default function ScannerPage() {
         </section>
       )}
 
-      {/* Live Mainnet Watchlist (Real Live Data — Distinct from RobinShield's static marketing sections) */}
+      {/* Live Mainnet Watchlist */}
       {watchlist.length > 0 && (
         <section className="space-y-3">
           <div className="flex items-center justify-between">

@@ -13,14 +13,21 @@ from starlette.middleware.base import BaseHTTPMiddleware
 class RateLimiter:
     """Simple per-IP sliding-window limiter suitable for single-process deployments."""
 
-    def __init__(self, max_requests: int, window_seconds: int):
+    def __init__(self, max_requests: int, window_seconds: int, max_keys: int = 4096):
         self.max_requests = max_requests
         self.window_seconds = window_seconds
+        self.max_keys = max_keys
         self._hits: dict[str, deque[float]] = defaultdict(deque)
 
     def check(self, key: str) -> None:
         now = time.monotonic()
         cutoff = now - self.window_seconds
+        if len(self._hits) >= self.max_keys and key not in self._hits:
+            stale = [k for k, v in self._hits.items() if not v or v[-1] < cutoff]
+            for k in stale:
+                self._hits.pop(k, None)
+            if len(self._hits) >= self.max_keys:
+                self._hits.pop(next(iter(self._hits)), None)
         q = self._hits[key]
         while q and q[0] < cutoff:
             q.popleft()
@@ -67,9 +74,13 @@ class TTLCache:
 
 
 def client_ip(request: Request) -> str:
+    # Behind Render's reverse proxy, use the proxy-appended rightmost IP so a caller
+    # cannot bypass rate limits by forging the leftmost X-Forwarded-For entry.
     fwd = request.headers.get("x-forwarded-for")
     if fwd:
-        return fwd.split(",")[0].strip()
+        parts = [p.strip() for p in fwd.split(",") if p.strip()]
+        if parts:
+            return parts[-1]
     return request.client.host if request.client else "unknown"
 
 
