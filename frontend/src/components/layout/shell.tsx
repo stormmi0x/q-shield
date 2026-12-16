@@ -123,7 +123,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </div>
           <div className="flex flex-wrap items-center gap-4">
             <a
-              href="https://github.com/abinSTORM/q-shield"
+              href="https://github.com/stormmi0x/q-shield"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 text-slate-300 hover:text-brand"

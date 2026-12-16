@@ -1,6 +1,6 @@
 # Publish Q-Shield Live for $0 (No Credit Card Required)
 
-You can publish **Q-Shield** to a real public HTTPS URL for **$0/month** using **Render** (Backend) + **Vercel** (Frontend), both connected directly to your GitHub repo (`abinSTORM/q-shield`).
+You can publish **Q-Shield** to a real public HTTPS URL for **$0/month** using **Render** (Backend) + **Vercel** (Frontend), both connected directly to your GitHub repo (`stormmi0x/q-shield`).
 
 ---
 
@@ -8,7 +8,7 @@ You can publish **Q-Shield** to a real public HTTPS URL for **$0/month** using *
 
 1. Go to **https://render.com** and click **Get Started for Free** → **Sign in with GitHub**.
 2. Click **New +** → **Blueprint** (or **Web Service**).
-3. Select your repository: **`abinSTORM/q-shield`**.
+3. Select your repository: **`stormmi0x/q-shield`**.
    - If using **Blueprint**: Render automatically reads `render.yaml` and sets everything up for you! Click **Apply**.
    - If using **Web Service** manually:
      - **Root Directory:** `backend`
@@ -25,7 +25,7 @@ You can publish **Q-Shield** to a real public HTTPS URL for **$0/month** using *
 ## Step 2 — Publish the Frontend Website Free on Vercel (~2 minutes)
 
 1. Go to **https://vercel.com** and click **Sign Up** → **Continue with GitHub**.
-2. Click **Add New…** → **Project** and import **`abinSTORM/q-shield`**.
+2. Click **Add New…** → **Project** and import **`stormmi0x/q-shield`**.
 3. Change **Root Directory** to **`frontend`** (click **Edit** next to Root Directory and pick `frontend`).
 4. Open **Environment Variables** and add ONE variable:
    - **Key:** `NEXT_PUBLIC_API_URL`
@@ -40,4 +40,4 @@ You can publish **Q-Shield** to a real public HTTPS URL for **$0/month** using *
 
 ## Good to Know About the $0 Free Tier
 - **Render Free Tier** puts the backend to sleep after 15 minutes with no visitors, and wakes it up automatically (~30s) when someone opens your site. Q-Shield's top bar handles this gracefully (`Waking Free Server…`) and automatically reconnects!
-- **Auto-updates:** Every time you push code to `abinSTORM/q-shield`, both Render and Vercel automatically rebuild and update your live site for free.
+- **Auto-updates:** Every time you push code to `stormmi0x/q-shield`, both Render and Vercel automatically rebuild and update your live site for free.
