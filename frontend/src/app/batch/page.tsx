@@ -68,7 +68,7 @@ export default function BatchPage() {
             type="button"
             onClick={run}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-brand px-5 py-2 text-sm font-semibold text-canvas hover:bg-violet disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-accent px-5 py-2 text-sm font-semibold text-white hover:bg-[#6d28d9] disabled:opacity-50"
           >
             <Play className="h-3.5 w-3.5" /> {loading ? "Scanning All Addresses..." : "Run Batch Scan"}
           </button>

@@ -4,18 +4,20 @@
 
 html {
   color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background-color: #070711;
-  color: #e2e8f0;
+  background-color: #09090d;
+  color: #e4e4ec;
 }
 
 .bg-shield-grid {
-  background-image:
-    radial-gradient(circle at 18% 0%, rgba(139, 92, 246, 0.16), transparent 46%),
-    radial-gradient(circle at 82% 8%, rgba(34, 211, 238, 0.08), transparent 40%),
-    linear-gradient(rgba(167, 139, 250, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(167, 139, 250, 0.035) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+  background-color: #09090d;
+  background-image: radial-gradient(
+    55% 32% at 50% 0%,
+    rgba(124, 58, 237, 0.1),
+    transparent 72%
+  );
+  background-repeat: no-repeat;
 }

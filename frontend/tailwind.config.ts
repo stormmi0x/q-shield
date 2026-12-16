@@ -6,12 +6,13 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        canvas: "#070711",
-        card: "#0e0f1c",
-        line: "#22243d",
+        canvas: "#09090d",
+        card: "#111118",
+        line: "#222230",
         brand: "#a78bfa",
+        accent: "#7c3aed",
         safe: "#10b981",
-        cyan: "#22d3ee",
+        cyan: "#38bdf8",
         warn: "#f59e0b",
         danger: "#f43f5e",
         violet: "#c4b5fd",

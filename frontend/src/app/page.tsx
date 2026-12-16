@@ -4,22 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
   Check,
-  CheckCircle2,
-  ClipboardPaste,
-  Code2,
   Copy,
-  Cpu,
   Download,
   ExternalLink,
-  History,
-  KeyRound,
   Link2,
-  Lock,
-  Radar,
-  Search,
-  ShieldAlert,
-  ShieldCheck,
-  Sparkles,
 } from "lucide-react";
 import {
   fetchSamples,
@@ -38,7 +26,6 @@ interface RecentScanItem {
   address_type: string;
   exposure_level: ExposureLevel;
   exposure_score: number;
-  scanned_at: string;
 }
 
 type CheckMark = "ok" | "warn" | "bad";
@@ -56,74 +43,81 @@ const LEVEL_UI: Record<
     label: string;
     shortLabel: string;
     plainVerdict: string;
-    badge: string;
+    dot: string;
     bar: string;
     verdictBg: string;
-    borderLeft: string;
     scoreColor: string;
+    borderLeft: string;
   }
 > = {
   high_pubkey_exposed: {
-    label: "PUBLIC KEY EXPOSED ON-CHAIN",
+    label: "Public key exposed",
     shortLabel: "Exposed",
     plainVerdict:
-      "This address's raw secp256k1 public key is already visible on the public blockchain. Today's quantum computers cannot break it yet, but exposed keys are the primary target once fault-tolerant quantum hardware arrives.",
-    badge: "border-danger/40 bg-danger/15 text-danger",
+      "The raw secp256k1 public key for this address is already visible on-chain. Today's quantum hardware cannot break it yet, but exposed keys are the primary target once cryptographically relevant quantum computers arrive.",
+    dot: "bg-danger",
     bar: "bg-danger",
-    verdictBg: "border-danger/35 bg-danger/10",
-    borderLeft: "border-l-danger",
+    verdictBg: "bg-danger/[0.08] border-danger/25",
     scoreColor: "text-danger",
+    borderLeft: "border-l-danger",
   },
   hash_protected: {
-    label: "HASH-PROTECTED UNTIL SPEND",
+    label: "Hash-protected until spend",
     shortLabel: "Protected",
     plainVerdict:
-      "Good news for long-term storage: the raw public key has NOT been revealed on-chain yet — only a cryptographic hash is visible. Keep it receive-only until you're ready to move funds.",
-    badge: "border-safe/40 bg-safe/15 text-safe",
+      "No raw public key has been revealed on-chain yet — only a cryptographic hash is visible. Keep this address receive-only until you are ready to move funds.",
+    dot: "bg-safe",
     bar: "bg-safe",
-    verdictBg: "border-safe/35 bg-safe/10",
-    borderLeft: "border-l-safe",
+    verdictBg: "bg-safe/[0.08] border-safe/25",
     scoreColor: "text-safe",
+    borderLeft: "border-l-safe",
   },
   smart_contract_dependent: {
-    label: "SMART CONTRACT AUDIT",
+    label: "Smart contract audit",
     shortLabel: "Contract",
     plainVerdict:
-      "This address is a smart contract, not a normal single-key wallet. Its quantum safety depends on the contract's bytecode (such as ecrecover or pairing precompiles) and who controls its admin or multisig signer keys.",
-    badge: "border-cyan/40 bg-cyan/15 text-cyan",
+      "This address is a smart contract rather than a single-key wallet. Its quantum exposure depends on its bytecode (such as ecrecover or pairing precompiles) and who holds its admin or multisig signer keys.",
+    dot: "bg-cyan",
     bar: "bg-cyan",
-    verdictBg: "border-cyan/35 bg-cyan/10",
-    borderLeft: "border-l-cyan",
+    verdictBg: "bg-cyan/[0.08] border-cyan/25",
     scoreColor: "text-cyan",
+    borderLeft: "border-l-cyan",
   },
   empty_reused: {
-    label: "EMPTY — OLD KEY EXPOSED",
+    label: "Empty — previous key exposed",
     shortLabel: "Empty reused",
     plainVerdict:
-      "This address currently holds 0 native balance, so no native funds sit here right now — but its raw public key was revealed earlier. Avoid sending new funds back to it.",
-    badge: "border-warn/40 bg-warn/15 text-warn",
+      "This address holds 0 native balance right now, so no native funds are sitting here — but its public key was already exposed earlier. Avoid sending new funds back to it.",
+    dot: "bg-warn",
     bar: "bg-warn",
-    verdictBg: "border-warn/35 bg-warn/10",
-    borderLeft: "border-l-warn",
+    verdictBg: "bg-warn/[0.08] border-warn/25",
     scoreColor: "text-warn",
+    borderLeft: "border-l-warn",
   },
   empty_unused: {
-    label: "FRESH & UNUSED ADDRESS",
+    label: "Fresh & unused",
     shortLabel: "Unused",
     plainVerdict:
-      "This address has no transaction history yet and no exposed public key. Follow best practice by never reusing an address after spending from it.",
-    badge: "border-slate-500 bg-white/5 text-slate-200",
+      "No transaction history and no exposed public key were observed. Best practice is to never reuse an address after spending from it.",
+    dot: "bg-slate-400",
     bar: "bg-slate-400",
-    verdictBg: "border-line bg-canvas/80",
-    borderLeft: "border-l-slate-400",
+    verdictBg: "bg-white/[0.03] border-line",
     scoreColor: "text-slate-200",
+    borderLeft: "border-l-slate-500",
   },
 };
 
 const MARK_STYLES: Record<CheckMark, string> = {
-  ok: "border-safe/40 bg-safe/15 text-safe",
-  warn: "border-warn/40 bg-warn/15 text-warn",
-  bad: "border-danger/40 bg-danger/15 text-danger",
+  ok: "text-safe bg-safe/10",
+  warn: "text-warn bg-warn/10",
+  bad: "text-danger bg-danger/10",
+};
+
+const SHORT_SAMPLE_LABELS: Record<string, string> = {
+  "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa": "Bitcoin Genesis",
+  "bc1p5cyxnuxmeuwuvkwfem96lqzszd02n6xdcjrs20cac6yqjjwudpxqkedrcr": "Taproot (bc1p)",
+  "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045": "vitalik.eth",
+  "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2": "WETH Contract",
 };
 
 function explorerUrl(chain: "bitcoin" | "ethereum", address: string): string {
@@ -135,56 +129,54 @@ function explorerUrl(chain: "bitcoin" | "ethereum", address: string): string {
 function buildChecks(r: AddressScanResult): CheckRow[] {
   const rows: CheckRow[] = [
     {
-      name: "Public key visibility",
+      name: "Public key",
       mark: r.pubkey_exposed_on_chain ? "bad" : "ok",
       markLabel: r.pubkey_exposed_on_chain ? "Exposed" : "OK",
       detail: r.pubkey_exposed_on_chain
-        ? "Raw secp256k1 public key is recoverable or directly embedded on-chain."
-        : "No raw public key observed on-chain; shielded behind a hash or contract.",
+        ? "Raw secp256k1 key is recoverable or directly embedded on-chain"
+        : "Hidden behind a hash or contract",
     },
     {
-      name: "Address & checksum",
+      name: "Address format",
       mark: r.checksum_status === "invalid_checksum" ? "bad" : "ok",
       markLabel: r.checksum_status === "invalid_checksum" ? "Risk" : "OK",
       detail: `${r.address_type} · ${r.checksum_status.replaceAll("_", " ")}`,
     },
     {
-      name: r.chain === "bitcoin" ? "Spent outputs" : "Outgoing transactions",
+      name: r.chain === "bitcoin" ? "Spent outputs" : "Outgoing txs",
       mark: r.outgoing_tx_count > 0 ? (r.pubkey_exposed_on_chain ? "bad" : "warn") : "ok",
       markLabel: r.outgoing_tx_count > 0 ? (r.pubkey_exposed_on_chain ? "Exposed" : "Check") : "OK",
       detail:
         r.outgoing_tx_count > 0
-          ? `${r.outgoing_tx_count.toLocaleString()} outgoing spends / signed txs seen on-chain.`
-          : "0 outgoing transactions observed.",
+          ? `${r.outgoing_tx_count.toLocaleString()} outgoing spend(s) observed`
+          : "0 outgoing transactions",
     },
     {
-      name: "Mempool / pending spends",
+      name: "Mempool spends",
       mark: r.mempool_outgoing_count > 0 ? "bad" : "ok",
       markLabel: r.mempool_outgoing_count > 0 ? "Exposed" : "OK",
       detail:
         r.mempool_outgoing_count > 0
-          ? `${r.mempool_outgoing_count} unconfirmed spend(s) currently broadcasting key material.`
-          : "No unconfirmed outgoing spends in mempool.",
+          ? `${r.mempool_outgoing_count} unconfirmed spend(s) currently broadcasting`
+          : "None pending in mempool",
     },
   ];
 
   if (r.contract_audit) {
     const preCount = r.contract_audit.classical_precompiles.length;
     rows.push({
-      name: "EVM bytecode precompiles",
+      name: "EVM precompiles",
       mark: preCount > 0 ? "warn" : "ok",
       markLabel: preCount > 0 ? "Check" : "OK",
       detail:
         preCount > 0
-          ? `${preCount} classical precompile call(s) detected (${r.contract_audit.classical_precompiles
-              .map((p) => p.address_hex)
-              .join(", ")}).`
-          : `Audited ${r.contract_audit.bytecode_bytes.toLocaleString()} bytes — no direct ecrecover/BN254/KZG calls.`,
+          ? `Calls ${r.contract_audit.classical_precompiles.map((p) => p.name).join(", ")}`
+          : `No ecrecover, BN254, KZG, or BLS12-381 calls in ${r.contract_audit.bytecode_bytes.toLocaleString()} B`,
     });
 
     const exposedOwners = r.contract_audit.safe_owners.filter((o) => o.pubkey_exposed).length;
     rows.push({
-      name: "Delegation / Proxy / Safe",
+      name: "Delegation / Safe",
       mark:
         exposedOwners > 0
           ? "bad"
@@ -199,12 +191,12 @@ function buildChecks(r: AddressScanResult): CheckRow[] {
             : "OK",
       detail:
         r.contract_audit.safe_owners.length > 0
-          ? `Gnosis Safe with ${exposedOwners}/${r.contract_audit.safe_owners.length} exposed signer owner(s).`
+          ? `Gnosis Safe · ${exposedOwners}/${r.contract_audit.safe_owners.length} owners exposed`
           : r.contract_audit.eip7702_delegate_target
-            ? `EIP-7702 delegates to ${r.contract_audit.eip7702_delegate_target.slice(0, 12)}…`
+            ? `EIP-7702 delegate ${r.contract_audit.eip7702_delegate_target.slice(0, 10)}…${r.contract_audit.eip7702_delegate_target.slice(-6)}`
             : r.contract_audit.eip1967_implementation
-              ? `EIP-1967 proxy pointing to ${r.contract_audit.eip1967_implementation.slice(0, 12)}…`
-              : "Direct contract bytecode (no EIP-7702 or EIP-1967 delegation detected).",
+              ? `EIP-1967 proxy ${r.contract_audit.eip1967_implementation.slice(0, 10)}…${r.contract_audit.eip1967_implementation.slice(-6)}`
+              : "Direct contract bytecode",
     });
   }
 
@@ -213,7 +205,6 @@ function buildChecks(r: AddressScanResult): CheckRow[] {
 
 export default function ScannerPage() {
   const [address, setAddress] = useState("");
-  const [chain, setChain] = useState<"auto" | "bitcoin" | "ethereum">("auto");
   const [samples, setSamples] = useState<SampleAddress[]>([]);
   const [recent, setRecent] = useState<RecentScanItem[]>([]);
   const [result, setResult] = useState<AddressScanResult | null>(null);
@@ -233,12 +224,12 @@ export default function ScannerPage() {
       const saved = localStorage.getItem(RECENT_STORAGE_KEY);
       if (saved) setRecent(JSON.parse(saved));
     } catch {
-      /* ignore private-mode storage errors */
+      /* ignore */
     }
     const urlAddr = new URLSearchParams(window.location.search).get("address");
     if (urlAddr && urlAddr.trim()) {
       setAddress(urlAddr.trim());
-      run(urlAddr.trim(), "auto");
+      run(urlAddr.trim());
     }
     return () => abortRef.current?.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -251,7 +242,6 @@ export default function ScannerPage() {
       address_type: data.address_type,
       exposure_level: data.exposure_level,
       exposure_score: data.exposure_score,
-      scanned_at: new Date().toISOString(),
     };
     setRecent((prev) => {
       const next = [item, ...prev.filter((x) => x.address.toLowerCase() !== item.address.toLowerCase())].slice(0, 6);
@@ -264,7 +254,7 @@ export default function ScannerPage() {
     });
   };
 
-  const run = async (addrOverride?: string, chainOverride?: "auto" | "bitcoin" | "ethereum") => {
+  const run = async (addrOverride?: string) => {
     const target = (addrOverride ?? address).trim();
     if (!target) return;
 
@@ -278,7 +268,7 @@ export default function ScannerPage() {
     setError(null);
     setResult(null);
     try {
-      const data = await scanAddress(target, chainOverride ?? chain, controller.signal);
+      const data = await scanAddress(target, "auto", controller.signal);
       if (reqId !== requestIdRef.current) return;
       setResult(data);
       saveRecent(data);
@@ -305,7 +295,6 @@ export default function ScannerPage() {
       const text = (await navigator.clipboard.readText()).trim();
       if (text) {
         setAddress(text);
-        setChain("auto");
         inputRef.current?.focus();
       }
     } catch {
@@ -316,264 +305,207 @@ export default function ScannerPage() {
   const checks = result ? buildChecks(result) : [];
 
   return (
-    <div className="w-full space-y-6 sm:space-y-8">
-      {/* Hero Grid: Scanner on Left + Example Report Preview on Right (like RobinShield) */}
-      <section className="grid items-start gap-6 lg:grid-cols-12 lg:gap-8">
-        <div className="space-y-4 lg:col-span-7">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-brand/40 bg-brand/10 px-3.5 py-1 text-xs font-semibold text-brand sm:text-sm">
-            <Radar className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-            <span>Post-Quantum Wallet &amp; Contract Scanner · Bitcoin &amp; Ethereum</span>
-          </div>
-
-          <h1 className="text-2xl font-bold leading-tight tracking-tight text-white sm:text-4xl">
-            Check if a wallet is exposed before quantum computers arrive.
-          </h1>
-
-          <p className="max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-            Paste any public <strong className="text-white">Bitcoin</strong> or{" "}
-            <strong className="text-white">Ethereum</strong> address. PostQScan reads live mainnet
-            data to verify whether its raw <code className="font-mono text-cyan">secp256k1</code>{" "}
-            public key is already exposed on-chain or safely hidden behind a cryptographic hash.
+    <div className="w-full space-y-10 sm:space-y-14">
+      {/* Clean Editorial Hero — Airy on iOS, 2-column with subtle preview on desktop */}
+      <section className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
+        <div className="space-y-5 lg:col-span-7">
+          <p className="text-sm font-medium text-brand">
+            Bitcoin &amp; Ethereum · Post-quantum exposure scanner
           </p>
 
-          {/* Main Scan Bar */}
-          <div className="w-full rounded-2xl border border-line bg-card p-3.5 shadow-xl sm:p-5">
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                run();
-              }}
-              className="flex flex-col gap-2.5 sm:flex-row sm:gap-2.5"
-            >
-              <select
-                aria-label="Blockchain"
-                value={chain}
-                onChange={(e) => setChain(e.target.value as "auto" | "bitcoin" | "ethereum")}
-                className="h-12 rounded-xl border border-line bg-canvas px-3 text-base text-slate-100 focus:border-brand focus:outline-none sm:w-36"
-              >
-                <option value="auto">Auto-detect</option>
-                <option value="bitcoin">Bitcoin</option>
-                <option value="ethereum">Ethereum</option>
-              </select>
+          <h1 className="max-w-xl text-3xl font-semibold leading-[1.12] tracking-[-0.03em] text-white sm:text-5xl">
+            Check if a wallet&apos;s public key is exposed.
+          </h1>
 
-              <div className="relative flex flex-1 items-center">
-                <Search className="pointer-events-none absolute left-3.5 h-5 w-5 text-slate-400" />
-                <input
-                  ref={inputRef}
-                  type="text"
-                  value={address}
-                  onChange={(e) => {
-                    setAddress(e.target.value);
-                    setChain("auto");
-                  }}
-                  placeholder="Bitcoin (1..., bc1...) or Ethereum (0x...)"
-                  className="h-12 w-full rounded-xl border border-line bg-canvas pl-11 pr-20 font-mono text-base text-slate-100 placeholder:font-sans placeholder:text-slate-500 focus:border-brand focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={handlePaste}
-                  className="absolute right-2 inline-flex items-center gap-1 rounded-lg border border-line bg-card px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:border-brand hover:text-brand"
-                >
-                  <ClipboardPaste className="h-3.5 w-3.5" /> Paste
-                </button>
-              </div>
+          <p className="max-w-xl text-[15px] leading-relaxed text-slate-400 sm:text-base">
+            Paste any public Bitcoin or Ethereum address. PostQScan inspects live mainnet history
+            and EVM bytecode to see whether your raw <code className="text-slate-200">secp256k1</code>{" "}
+            key is already visible on-chain or still shielded behind a hash.
+          </p>
 
+          {/* Single Clean Scan Bar (like RobinShield, zero extra dropdown clutter) */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              run();
+            }}
+            className="flex max-w-2xl flex-col gap-2 rounded-xl border border-line bg-card p-1.5 transition focus-within:border-brand/70 sm:flex-row sm:items-center"
+          >
+            <div className="relative flex flex-1 items-center">
+              <input
+                ref={inputRef}
+                type="text"
+                autoComplete="off"
+                spellCheck={false}
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                placeholder="Paste 1..., bc1..., or 0x... address"
+                className="h-12 w-full bg-transparent pl-3.5 pr-16 font-mono text-base text-white placeholder:font-sans placeholder:text-slate-500 focus:outline-none"
+              />
               <button
-                type="submit"
-                disabled={loading || !address.trim()}
-                className="h-12 w-full rounded-xl border border-brand bg-brand px-6 text-base font-bold text-canvas transition hover:bg-violet disabled:opacity-50 sm:w-auto"
+                type="button"
+                onClick={handlePaste}
+                className="absolute right-2 rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 hover:bg-white/[0.06] hover:text-white"
               >
-                {loading ? "Scanning…" : "Scan Address"}
+                Paste
               </button>
-            </form>
+            </div>
+            <button
+              type="submit"
+              disabled={loading || !address.trim()}
+              className="h-12 w-full shrink-0 rounded-lg bg-accent px-6 text-[15px] font-medium text-white transition hover:bg-[#6d28d9] disabled:opacity-45 sm:w-auto"
+            >
+              {loading ? "Scanning…" : "Scan address"}
+            </button>
+          </form>
 
-            {/* Trust Assurances (RobinShield-inspired) */}
-            <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-slate-300 sm:text-sm">
-              <li className="inline-flex items-center gap-1.5">
-                <Check className="h-4 w-4 text-brand" /> No wallet connect
-              </li>
-              <li className="inline-flex items-center gap-1.5">
-                <Check className="h-4 w-4 text-brand" /> 100% read-only mainnet data
-              </li>
-              <li className="inline-flex items-center gap-1.5">
-                <Lock className="h-3.5 w-3.5 text-brand" /> Private keys &amp; seeds blocked
-              </li>
-            </ul>
+          {/* Compact Trust Strip */}
+          <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-slate-400 sm:text-sm">
+            <span className="inline-flex items-center gap-1.5">
+              <Check className="h-3.5 w-3.5 text-brand" /> No wallet needed
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Check className="h-3.5 w-3.5 text-brand" /> Read-only
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Check className="h-3.5 w-3.5 text-brand" /> Private keys blocked
+            </span>
           </div>
 
-          {/* Live Sample Addresses */}
+          {/* Ultra-Compact Sample Row (takes 1 line instead of 4 big mobile cards!) */}
           {samples.length > 0 && (
-            <div className="space-y-2.5">
-              <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-300">
-                <Sparkles className="h-4 w-4 text-brand" /> Try a real mainnet example:
-              </div>
-              <div className="grid gap-2.5 sm:grid-cols-2">
-                {samples.map((s) => (
+            <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
+              <span className="text-slate-500">Try:</span>
+              {samples.map((s) => {
+                const active =
+                  result?.address.toLowerCase() === s.address.toLowerCase() ||
+                  scanningTarget?.toLowerCase() === s.address.toLowerCase();
+                return (
                   <button
                     key={s.address}
                     type="button"
                     onClick={() => {
                       setAddress(s.address);
-                      setChain("auto");
-                      run(s.address, "auto");
+                      run(s.address);
                     }}
-                    className={`rounded-xl border p-3 text-left transition ${
-                      result?.address.toLowerCase() === s.address.toLowerCase() ||
-                      scanningTarget?.toLowerCase() === s.address.toLowerCase()
-                        ? "border-brand bg-brand/15"
-                        : "border-line bg-card/85 hover:border-brand/60"
+                    className={`rounded-md border px-2.5 py-1 transition ${
+                      active
+                        ? "border-brand/60 bg-accent/15 text-white"
+                        : "border-line text-slate-300 hover:border-slate-500 hover:text-white"
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-semibold text-white">{s.label}</span>
-                      <span className="shrink-0 rounded-md bg-brand/15 px-2 py-0.5 font-mono text-[11px] font-semibold uppercase text-brand">
-                        {s.chain}
-                      </span>
-                    </div>
-                    <div className="mt-1 truncate font-mono text-xs text-cyan">{s.address}</div>
+                    {SHORT_SAMPLE_LABELS[s.address] ?? s.label}
                   </button>
-                ))}
-              </div>
+                );
+              })}
             </div>
           )}
         </div>
 
-        {/* Example Report Preview Card (Desktop Hero Right Column, hidden on small phones if a real scan is open) */}
-        <figure
-          className={`overflow-hidden rounded-2xl border border-line bg-card shadow-xl lg:col-span-5 ${
-            result || loading ? "hidden lg:block" : "block"
-          }`}
-        >
-          <div className="flex items-center justify-between border-b border-line bg-canvas/70 px-4 py-2.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-              Example Report
-            </span>
-            <span className="inline-flex items-center gap-1.5 text-xs text-slate-300">
-              <span className="h-2 w-2 rounded-full bg-safe" /> Live mainnet format
+        {/* Desktop-only Restrained Example Report Card (hidden on mobile so iPhone stays ultra-clean) */}
+        <figure className="hidden overflow-hidden rounded-xl border border-line bg-card lg:col-span-5 lg:block">
+          <div className="flex items-center justify-between border-b border-line px-4 py-2.5 text-xs text-slate-400">
+            <span className="font-medium text-slate-300">Example report</span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-safe" /> Live mainnet data
             </span>
           </div>
-          <div className="space-y-3.5 p-4">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <div className="text-sm font-bold text-white">Bitcoin Genesis (P2PK)</div>
-                <div className="mt-0.5 truncate font-mono text-xs text-cyan">
-                  1A1zP1eP…DivfNa
-                </div>
+
+          <div className="p-5">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <div className="text-[15px] font-semibold text-white">Bitcoin Genesis (P2PK)</div>
+                <div className="mt-0.5 font-mono text-xs text-slate-400">1A1zP1eP…DivfNa</div>
               </div>
               <div className="text-right">
-                <div className="font-mono text-2xl font-bold leading-none text-danger">
-                  95<span className="text-xs text-slate-400">/100</span>
+                <div className="font-mono text-2xl font-semibold text-danger">
+                  95<span className="text-xs font-normal text-slate-500">/100</span>
                 </div>
-                <div className="mt-1.5 h-1.5 w-24 overflow-hidden rounded-full bg-canvas">
+                <div className="mt-1.5 h-1 w-24 overflow-hidden rounded-full bg-white/[0.08]">
                   <div className="h-full w-[95%] bg-danger" />
                 </div>
               </div>
             </div>
 
-            <div className="rounded-xl border border-danger/35 bg-danger/10 px-3.5 py-2.5">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-danger">
-                <span className="h-2 w-2 rounded-full bg-danger" /> Public Key Exposed
+            <div className="mt-4 rounded-lg border border-danger/25 bg-danger/[0.08] px-3.5 py-2.5">
+              <div className="flex items-center gap-2 text-xs font-semibold text-danger">
+                <span className="h-2 w-2 rounded-full bg-danger" /> Public key exposed
               </div>
-              <p className="mt-1 text-xs leading-relaxed text-slate-200">
-                Block #0 coinbase exposed a raw 65-byte secp256k1 public key permanently on-chain.
+              <p className="mt-1 text-xs leading-relaxed text-slate-300">
+                Block #0 coinbase exposed a raw 65-byte secp256k1 key permanently on-chain.
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 text-xs">
-              <div className="rounded-lg border border-line bg-canvas/70 p-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="font-medium text-slate-300">Public Key</span>
-                  <span className="rounded border border-danger/40 bg-danger/15 px-1.5 py-0.5 text-[10px] font-bold text-danger">
+            <dl className="mt-4 divide-y divide-line text-xs">
+              <div className="flex items-center justify-between py-2.5">
+                <dt className="text-slate-400">Public key</dt>
+                <dd className="flex items-center gap-2 text-slate-200">
+                  <span>65-byte P2PK script</span>
+                  <span className="rounded bg-danger/10 px-1.5 py-0.5 text-[11px] font-medium text-danger">
                     Exposed
                   </span>
-                </div>
-                <div className="mt-1 text-[11px] text-slate-400">65-byte P2PK script</div>
+                </dd>
               </div>
-              <div className="rounded-lg border border-line bg-canvas/70 p-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="font-medium text-slate-300">Checksum</span>
-                  <span className="rounded border border-safe/40 bg-safe/15 px-1.5 py-0.5 text-[10px] font-bold text-safe">
+              <div className="flex items-center justify-between py-2.5">
+                <dt className="text-slate-400">Checksum</dt>
+                <dd className="flex items-center gap-2 text-slate-200">
+                  <span>Base58Check</span>
+                  <span className="rounded bg-safe/10 px-1.5 py-0.5 text-[11px] font-medium text-safe">
                     OK
                   </span>
-                </div>
-                <div className="mt-1 text-[11px] text-slate-400">Valid Base58Check</div>
+                </dd>
               </div>
-              <div className="rounded-lg border border-line bg-canvas/70 p-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="font-medium text-slate-300">EVM Audit</span>
-                  <span className="rounded border border-cyan/40 bg-cyan/15 px-1.5 py-0.5 text-[10px] font-bold text-cyan">
-                    ETH
-                  </span>
-                </div>
-                <div className="mt-1 text-[11px] text-slate-400">ecrecover &amp; EIP-7702</div>
+              <div className="flex items-center justify-between py-2.5">
+                <dt className="text-slate-400">EVM bytecode</dt>
+                <dd className="text-slate-300">ecrecover · BN254 · EIP-7702</dd>
               </div>
-              <div className="rounded-lg border border-line bg-canvas/70 p-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="font-medium text-slate-300">Reports</span>
-                  <span className="rounded border border-brand/40 bg-brand/15 px-1.5 py-0.5 text-[10px] font-bold text-brand">
-                    PDF/CSV
-                  </span>
-                </div>
-                <div className="mt-1 text-[11px] text-slate-400">Server-verified export</div>
-              </div>
-            </div>
+            </dl>
           </div>
-          <figcaption className="border-t border-line bg-canvas/50 px-4 py-2 text-[11px] text-slate-400">
-            Illustration only. Click any example or paste an address to run a live scan.
+
+          <figcaption className="border-t border-line px-4 py-2.5 text-[11px] text-slate-500">
+            Illustration only. Enter any address to run a live check.
           </figcaption>
         </figure>
       </section>
 
-      {/* Loading State */}
+      {/* Quiet Loading Row */}
       {loading && scanningTarget && (
-        <div className="flex items-center gap-3 rounded-2xl border border-brand/50 bg-card p-4 text-sm text-slate-100 shadow-lg sm:p-5 sm:text-base">
-          <div className="h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-brand border-t-transparent" />
-          <div className="min-w-0">
-            <div className="font-semibold text-white">Inspecting live mainnet data…</div>
-            <div className="truncate font-mono text-xs text-cyan sm:text-sm">{scanningTarget}</div>
-          </div>
+        <div className="flex items-center gap-3 rounded-xl border border-line bg-card px-4 py-3.5 text-sm text-slate-200">
+          <div className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-brand border-t-transparent" />
+          <span className="min-w-0 truncate">
+            Checking <code className="font-mono text-white">{scanningTarget}</code>…
+          </span>
         </div>
       )}
 
-      {/* Error State */}
+      {/* Error */}
       {error && (
-        <div className="flex items-start gap-3 rounded-2xl border border-danger/40 bg-danger/10 p-4 text-sm text-danger sm:p-5 sm:text-base">
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
-          <div>{error}</div>
+        <div className="flex items-start gap-2.5 rounded-xl border border-danger/30 bg-danger/[0.08] px-4 py-3.5 text-sm text-danger">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{error}</span>
         </div>
       )}
 
-      {/* Live Scan Result Card */}
+      {/* Live Scan Result — Flat, Clean, Hairline-Divided (Zero Box-In-Box Clutter) */}
       {result && (
         <article
           ref={resultRef}
-          className="w-full overflow-hidden rounded-2xl border border-line bg-card shadow-2xl"
+          className="w-full overflow-hidden rounded-xl border border-line bg-card"
         >
-          {/* Card Header */}
+          {/* Result Header */}
           <div className="flex flex-col gap-4 border-b border-line p-4 sm:flex-row sm:items-start sm:justify-between sm:p-6">
-            <div className="min-w-0 flex-1 space-y-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <span
-                  className={`rounded-full border px-3 py-1 text-xs font-bold tracking-wide sm:text-sm ${
-                    LEVEL_UI[result.exposure_level].badge
-                  }`}
-                >
-                  {LEVEL_UI[result.exposure_level].label}
-                </span>
-                <span className="rounded-full border border-line bg-canvas px-2.5 py-0.5 text-xs uppercase text-slate-200">
-                  {result.chain}
-                </span>
-                <span className="text-xs font-medium text-slate-300 sm:text-sm">
-                  {result.address_type}
-                </span>
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+                <span className="uppercase tracking-wide text-slate-300">{result.chain}</span>
+                <span>·</span>
+                <span>{result.address_type}</span>
               </div>
 
-              <div className="break-all font-mono text-xs font-semibold text-white sm:text-base">
+              <div className="break-all font-mono text-sm font-medium text-white sm:text-base">
                 {result.address}
               </div>
 
-              {/* Copy Address + Explorer Link (RobinShield-style) */}
-              <div className="flex flex-wrap items-center gap-2 pt-0.5">
+              <div className="flex flex-wrap items-center gap-3 pt-1 text-xs">
                 <button
                   type="button"
                   onClick={() => {
@@ -581,40 +513,19 @@ export default function ScannerPage() {
                     setCopiedAddr(true);
                     setTimeout(() => setCopiedAddr(false), 1800);
                   }}
-                  className="inline-flex items-center gap-1 rounded-md border border-line bg-canvas px-2.5 py-1 text-xs font-medium text-slate-200 hover:border-brand hover:text-brand"
+                  className="inline-flex items-center gap-1 text-slate-400 hover:text-white"
                 >
-                  <Copy className="h-3.5 w-3.5" /> {copiedAddr ? "Copied" : "Copy address"}
+                  <Copy className="h-3.5 w-3.5" /> {copiedAddr ? "Copied" : "Copy"}
                 </button>
                 <a
                   href={explorerUrl(result.chain, result.address)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-md border border-line bg-canvas px-2.5 py-1 text-xs font-medium text-cyan hover:border-cyan"
+                  className="inline-flex items-center gap-1 text-brand hover:underline"
                 >
-                  View on {result.chain === "bitcoin" ? "Mempool" : "Etherscan"}{" "}
+                  {result.chain === "bitcoin" ? "Mempool" : "Etherscan"}
                   <ExternalLink className="h-3.5 w-3.5" />
                 </a>
-              </div>
-            </div>
-
-            <div className="flex flex-col items-start gap-2.5 sm:items-end">
-              <div className="flex items-baseline gap-2 sm:block sm:text-right">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  Quantum Exposure Score
-                </span>
-                <div
-                  className={`font-mono text-3xl font-bold sm:text-4xl ${
-                    LEVEL_UI[result.exposure_level].scoreColor
-                  }`}
-                >
-                  {result.exposure_score}
-                  <span className="text-sm text-slate-400 sm:text-base">/100</span>
-                </div>
-                <p className="hidden text-[11px] text-slate-400 sm:block">
-                  Higher = more key exposure. Not a scam score.
-                </p>
-              </div>
-              <div className="flex w-full flex-wrap gap-2 sm:w-auto">
                 <button
                   type="button"
                   onClick={() => {
@@ -623,203 +534,167 @@ export default function ScannerPage() {
                     setCopiedLink(true);
                     setTimeout(() => setCopiedLink(false), 2000);
                   }}
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-cyan/40 bg-cyan/10 px-3 py-2 text-xs font-medium text-cyan hover:bg-cyan/20 sm:flex-initial sm:text-sm"
+                  className="inline-flex items-center gap-1 text-slate-400 hover:text-white"
                 >
-                  <Link2 className="h-4 w-4" /> {copiedLink ? "Copied!" : "Share"}
+                  <Link2 className="h-3.5 w-3.5" /> {copiedLink ? "Link copied" : "Share"}
                 </button>
                 <a
                   href={scanReportUrl("pdf", result.address, result.chain)}
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-brand/40 bg-brand/15 px-3 py-2 text-xs font-medium text-brand hover:bg-brand/25 sm:flex-initial sm:text-sm"
+                  className="inline-flex items-center gap-1 text-slate-400 hover:text-white"
                 >
-                  <Download className="h-4 w-4" /> PDF
+                  <Download className="h-3.5 w-3.5" /> PDF
                 </a>
                 <a
                   href={scanReportUrl("csv", result.address, result.chain)}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-line bg-canvas px-3 py-2 text-xs font-medium text-slate-200 hover:border-brand sm:text-sm"
+                  className="inline-flex items-center gap-1 text-slate-400 hover:text-white"
                 >
-                  <Download className="h-4 w-4" /> CSV
+                  <Download className="h-3.5 w-3.5" /> CSV
                 </a>
               </div>
             </div>
+
+            <div className="flex items-center justify-between border-t border-line pt-3 sm:block sm:min-w-[160px] sm:border-0 sm:pt-0 sm:text-right">
+              <div className="text-xs text-slate-400">Exposure score</div>
+              <div
+                className={`font-mono text-3xl font-semibold leading-tight ${
+                  LEVEL_UI[result.exposure_level].scoreColor
+                }`}
+              >
+                {result.exposure_score}
+                <span className="text-sm font-normal text-slate-500">/100</span>
+              </div>
+              <div className="mt-1.5 hidden h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08] sm:block">
+                <div
+                  className={`h-full transition-all duration-500 ${LEVEL_UI[result.exposure_level].bar}`}
+                  style={{ width: `${result.exposure_score}%` }}
+                />
+              </div>
+            </div>
           </div>
 
-          {/* Color-Tinted Plain-English Verdict Banner */}
-          <div className={`border-b border-line p-4 sm:px-6 sm:py-5 ${LEVEL_UI[result.exposure_level].verdictBg}`}>
-            <div className="mb-2 h-2 w-full overflow-hidden rounded-full bg-canvas/80">
-              <div
-                className={`h-full transition-all duration-500 ${LEVEL_UI[result.exposure_level].bar}`}
-                style={{ width: `${result.exposure_score}%` }}
-              />
+          {/* Verdict Strip */}
+          <div className={`border-b border-line px-4 py-4 sm:px-6 ${LEVEL_UI[result.exposure_level].verdictBg}`}>
+            <div className="flex items-center gap-2 text-sm font-semibold text-white">
+              <span className={`h-2 w-2 rounded-full ${LEVEL_UI[result.exposure_level].dot}`} />
+              {LEVEL_UI[result.exposure_level].label}
             </div>
-            <div className="text-xs font-bold uppercase tracking-wider text-white/90">
-              What This Means In Plain English
-            </div>
-            <p className="mt-1 text-sm leading-relaxed text-slate-100 sm:text-base">
+            <p className="mt-1.5 text-sm leading-relaxed text-slate-200">
               {LEVEL_UI[result.exposure_level].plainVerdict}
             </p>
-            <p className="mt-1.5 text-xs text-slate-300 sm:text-sm">{result.summary}</p>
+            <p className="mt-1 text-xs text-slate-400">{result.summary}</p>
           </div>
 
-          <div className="space-y-5 p-4 sm:p-6">
-            {/* Telemetry Cards */}
-            <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4">
-              <div className="rounded-xl border border-line bg-canvas/75 p-3 sm:p-4">
-                <div className="text-xs text-slate-400 sm:text-sm">Public Key</div>
-                <div className="mt-1 flex items-center gap-1 text-sm font-semibold sm:text-base">
-                  {result.pubkey_exposed_on_chain ? (
-                    <span className="inline-flex items-center gap-1 text-danger">
-                      <ShieldAlert className="h-4 w-4 shrink-0" /> Exposed
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 text-safe">
-                      <ShieldCheck className="h-4 w-4 shrink-0" /> Hidden
-                    </span>
-                  )}
-                </div>
-              </div>
-              <div className="rounded-xl border border-line bg-canvas/75 p-3 sm:p-4">
-                <div className="text-xs text-slate-400 sm:text-sm">Balance</div>
-                <div className="mt-1 truncate font-mono text-sm font-semibold text-white sm:text-base">
-                  {result.balance_native.toLocaleString(undefined, { maximumFractionDigits: 6 })}{" "}
-                  {result.balance_unit}
-                </div>
-              </div>
-              <div className="rounded-xl border border-line bg-canvas/75 p-3 sm:p-4">
-                <div className="text-xs text-slate-400 sm:text-sm">
-                  {result.chain === "bitcoin" ? "Spent Outputs" : "Outgoing Txs"}
-                </div>
-                <div className="mt-1 font-mono text-sm font-semibold text-cyan sm:text-base">
-                  {result.outgoing_tx_count.toLocaleString()}
-                </div>
-              </div>
-              <div className="rounded-xl border border-line bg-canvas/75 p-3 sm:p-4">
-                <div className="text-xs text-slate-400 sm:text-sm">Live Source</div>
-                <div className="mt-1 truncate text-xs font-medium text-slate-100 sm:text-sm">
-                  {result.data_source}
-                </div>
+          {/* Flat Hairline-Divided Telemetry Strip */}
+          <div className="grid grid-cols-2 divide-x divide-y divide-line border-b border-line sm:grid-cols-4 sm:divide-y-0">
+            <div className="px-4 py-3.5 sm:px-5">
+              <div className="text-xs text-slate-400">Public key</div>
+              <div
+                className={`mt-0.5 text-sm font-medium ${
+                  result.pubkey_exposed_on_chain ? "text-danger" : "text-safe"
+                }`}
+              >
+                {result.pubkey_exposed_on_chain ? "Exposed on-chain" : "Hidden"}
               </div>
             </div>
-
-            {/* RobinShield-Style Structured Checks Grid */}
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-sm font-bold uppercase tracking-wider text-white">
-                  Quantum Exposure Checks
-                </h2>
-                <div className="flex flex-wrap items-center gap-3 text-xs text-slate-400">
-                  <span className="inline-flex items-center gap-1">
-                    <span className="rounded border border-safe/40 bg-safe/15 px-1.5 py-0.5 text-[10px] font-bold text-safe">
-                      OK
-                    </span>{" "}
-                    protected
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <span className="rounded border border-warn/40 bg-warn/15 px-1.5 py-0.5 text-[10px] font-bold text-warn">
-                      Check
-                    </span>{" "}
-                    review setup
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <span className="rounded border border-danger/40 bg-danger/15 px-1.5 py-0.5 text-[10px] font-bold text-danger">
-                      Exposed
-                    </span>{" "}
-                    raw key visible
-                  </span>
-                </div>
-              </div>
-
-              <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-                {checks.map((c) => (
-                  <div
-                    key={c.name}
-                    className="rounded-xl border border-line bg-canvas/65 p-3.5"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-semibold text-white">{c.name}</span>
-                      <span
-                        className={`shrink-0 rounded border px-2 py-0.5 text-[11px] font-bold ${MARK_STYLES[c.mark]}`}
-                      >
-                        {c.markLabel}
-                      </span>
-                    </div>
-                    <p className="mt-1.5 text-xs leading-relaxed text-slate-300">{c.detail}</p>
-                  </div>
-                ))}
+            <div className="px-4 py-3.5 sm:px-5">
+              <div className="text-xs text-slate-400">Balance</div>
+              <div className="mt-0.5 truncate font-mono text-sm font-medium text-white">
+                {result.balance_native.toLocaleString(undefined, { maximumFractionDigits: 6 })}{" "}
+                {result.balance_unit}
               </div>
             </div>
+            <div className="px-4 py-3.5 sm:px-5">
+              <div className="text-xs text-slate-400">
+                {result.chain === "bitcoin" ? "Spent outputs" : "Outgoing txs"}
+              </div>
+              <div className="mt-0.5 font-mono text-sm font-medium text-white">
+                {result.outgoing_tx_count.toLocaleString()}
+              </div>
+            </div>
+            <div className="px-4 py-3.5 sm:px-5">
+              <div className="text-xs text-slate-400">Data source</div>
+              <div className="mt-0.5 truncate text-xs font-medium text-slate-300 sm:text-sm">
+                {result.data_source}
+              </div>
+            </div>
+          </div>
 
-            {/* EVM Bytecode Audit Panel */}
-            {result.contract_audit && (
-              <div className="space-y-3 rounded-xl border border-cyan/30 bg-cyan/5 p-4 sm:p-5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-cyan sm:text-sm">
-                    <Code2 className="h-4 w-4" /> Smart Contract Bytecode Audit
-                  </div>
-                  <span className="font-mono text-xs text-slate-300 sm:text-sm">
-                    {result.contract_audit.bytecode_bytes.toLocaleString()} bytes
-                  </span>
+          {/* RobinShield-Style Clean Checks List */}
+          <div className="border-b border-line px-4 py-5 sm:px-6">
+            <h2 className="text-sm font-semibold text-white">Checks</h2>
+            <dl className="mt-3 grid gap-x-8 divide-y divide-line sm:grid-cols-2">
+              {checks.map((c) => (
+                <div key={c.name} className="py-3">
+                  <dt className="flex items-center justify-between gap-2 text-sm font-medium text-white">
+                    <span>{c.name}</span>
+                    <span className={`rounded px-2 py-0.5 text-[11px] font-medium ${MARK_STYLES[c.mark]}`}>
+                      {c.markLabel}
+                    </span>
+                  </dt>
+                  <dd className="mt-1 text-xs leading-relaxed text-slate-400">{c.detail}</dd>
                 </div>
+              ))}
+            </dl>
+          </div>
 
+          {/* EVM Bytecode Audit (only if contract) */}
+          {result.contract_audit && (
+            <div className="border-b border-line px-4 py-5 sm:px-6">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-sm font-semibold text-white">Smart contract bytecode</h2>
+                <span className="font-mono text-xs text-slate-400">
+                  {result.contract_audit.bytecode_bytes.toLocaleString()} bytes
+                </span>
+              </div>
+              <div className="mt-3 space-y-2 text-xs text-slate-300 sm:text-sm">
                 {result.contract_audit.eip7702_delegate_target && (
-                  <div className="break-all text-xs text-slate-200 sm:text-sm">
-                    <strong className="text-white">EIP-7702 Delegate:</strong>{" "}
+                  <div className="break-all">
+                    <span className="text-slate-400">EIP-7702 delegate:</span>{" "}
                     <code className="font-mono text-cyan">
                       {result.contract_audit.eip7702_delegate_target}
                     </code>
                   </div>
                 )}
                 {result.contract_audit.eip1967_implementation && (
-                  <div className="break-all text-xs text-slate-200 sm:text-sm">
-                    <strong className="text-white">EIP-1967 Proxy Impl:</strong>{" "}
+                  <div className="break-all">
+                    <span className="text-slate-400">EIP-1967 proxy impl:</span>{" "}
                     <code className="font-mono text-cyan">
                       {result.contract_audit.eip1967_implementation}
                     </code>
                   </div>
                 )}
-
-                <div>
-                  <div className="mb-1.5 text-xs font-medium text-slate-200 sm:text-sm">
-                    Classical Precompiles in Bytecode:
-                  </div>
-                  {result.contract_audit.classical_precompiles.length > 0 ? (
-                    <div className="grid gap-2 sm:grid-cols-2">
-                      {result.contract_audit.classical_precompiles.map((p) => (
-                        <div
-                          key={p.address_hex}
-                          className="rounded-lg border border-warn/40 bg-canvas/80 p-3 text-xs sm:text-sm"
-                        >
-                          <div className="font-mono font-semibold text-warn">{p.name}</div>
-                          <div className="mt-0.5 text-xs text-slate-300">{p.quantum_note}</div>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="text-xs text-safe sm:text-sm">
-                      No direct ecrecover (0x01), BN254, KZG, or BLS12-381 calls found.
-                    </div>
-                  )}
-                </div>
-
+                {result.contract_audit.classical_precompiles.length > 0 ? (
+                  <ul className="space-y-1.5 pt-1">
+                    {result.contract_audit.classical_precompiles.map((p) => (
+                      <li key={p.address_hex} className="text-xs text-slate-300">
+                        <span className="font-mono font-medium text-warn">{p.name}</span> —{" "}
+                        {p.quantum_note}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-xs text-safe">
+                    No direct ecrecover (0x01), BN254, KZG, or BLS12-381 calls found.
+                  </p>
+                )}
                 {result.contract_audit.safe_owners.length > 0 && (
-                  <div>
-                    <div className="mb-1.5 text-xs font-medium text-slate-200 sm:text-sm">
-                      Gnosis Safe Signer Wallets ({result.contract_audit.safe_owners.length}):
+                  <div className="pt-2">
+                    <div className="mb-1.5 text-xs text-slate-400">
+                      Gnosis Safe owners ({result.contract_audit.safe_owners.length}):
                     </div>
-                    <div className="grid gap-2 sm:grid-cols-2">
+                    <div className="divide-y divide-line rounded-lg border border-line">
                       {result.contract_audit.safe_owners.map((o) => (
                         <div
                           key={o.address}
-                          className="flex items-center justify-between gap-2 rounded-lg border border-line bg-canvas/80 px-3 py-2 text-xs sm:text-sm"
+                          className="flex items-center justify-between gap-3 px-3 py-2 text-xs"
                         >
                           <span className="truncate font-mono text-slate-200">{o.address}</span>
                           <span
-                            className={`shrink-0 rounded px-2 py-0.5 font-mono text-[11px] ${
-                              o.pubkey_exposed
-                                ? "bg-danger/15 text-danger"
-                                : "bg-safe/15 text-safe"
+                            className={`shrink-0 font-mono ${
+                              o.pubkey_exposed ? "text-danger" : "text-safe"
                             }`}
                           >
-                            {o.pubkey_exposed ? `Exposed (${o.nonce})` : "Nonce 0"}
+                            {o.pubkey_exposed ? `Exposed (nonce ${o.nonce})` : "Nonce 0"}
                           </span>
                         </div>
                       ))}
@@ -827,73 +702,66 @@ export default function ScannerPage() {
                   </div>
                 )}
               </div>
-            )}
-
-            {/* Evidence & Recommendations */}
-            <div className="grid gap-3.5 lg:grid-cols-2">
-              <div className="rounded-xl border border-line/80 bg-canvas/60 p-4 sm:p-5">
-                <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-cyan sm:text-sm">
-                  On-Chain Technical Evidence
-                </h2>
-                <ul className="list-disc space-y-1.5 pl-4 text-xs text-slate-200 sm:text-sm">
-                  {result.technical_evidence.map((e) => (
-                    <li key={e} className="break-words">
-                      {e}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="rounded-xl border border-line/80 bg-canvas/60 p-4 sm:p-5">
-                <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-brand sm:text-sm">
-                  Recommended Hardening Actions
-                </h2>
-                <ul className="space-y-1.5 text-xs text-slate-200 sm:text-sm">
-                  {result.recommendations.map((r) => (
-                    <li key={r} className="flex items-start gap-2">
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-safe" />
-                      <span>{r}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
             </div>
+          )}
 
-            {/* Expandable Raw Technical JSON (RobinShield-inspired) */}
-            <details className="rounded-xl border border-line bg-canvas/50 px-4 py-3">
-              <summary className="cursor-pointer text-xs font-semibold text-brand sm:text-sm">
-                Technical details (raw API evidence)
-              </summary>
-              <pre className="mt-3 max-h-72 overflow-auto rounded-lg border border-line bg-canvas p-3 font-mono text-xs text-slate-300">
-                {JSON.stringify(result, null, 2)}
-              </pre>
-            </details>
-
-            {/* Card Footer */}
-            <div className="flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-xs text-slate-400">{result.caveat}</p>
-              <button
-                type="button"
-                onClick={() => {
-                  setResult(null);
-                  setAddress("");
-                  window.history.replaceState(null, "", window.location.pathname);
-                  inputRef.current?.focus();
-                }}
-                className="shrink-0 rounded-lg border border-line bg-canvas px-4 py-2 text-xs font-semibold text-slate-200 hover:border-brand hover:text-brand"
-              >
-                Scan another address
-              </button>
+          {/* Evidence & Hardening */}
+          <div className="grid gap-6 border-b border-line px-4 py-5 sm:px-6 lg:grid-cols-2">
+            <div>
+              <h2 className="text-sm font-semibold text-white">On-chain evidence</h2>
+              <ul className="mt-2.5 list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-slate-300 sm:text-sm">
+                {result.technical_evidence.map((e) => (
+                  <li key={e} className="break-words">
+                    {e}
+                  </li>
+                ))}
+              </ul>
             </div>
+            <div>
+              <h2 className="text-sm font-semibold text-white">What to do next</h2>
+              <ul className="mt-2.5 list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-slate-300 sm:text-sm">
+                {result.recommendations.map((r) => (
+                  <li key={r}>{r}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {/* Expandable Technical JSON */}
+          <details className="border-b border-line px-4 py-3.5 sm:px-6">
+            <summary className="cursor-pointer text-xs font-medium text-brand">
+              Raw technical details (JSON)
+            </summary>
+            <pre className="mt-3 max-h-64 overflow-auto rounded-lg border border-line bg-canvas p-3 font-mono text-xs text-slate-400">
+              {JSON.stringify(result, null, 2)}
+            </pre>
+          </details>
+
+          {/* Footer */}
+          <div className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <p className="text-xs text-slate-500">{result.caveat}</p>
+            <button
+              type="button"
+              onClick={() => {
+                setResult(null);
+                setAddress("");
+                window.history.replaceState(null, "", window.location.pathname);
+                inputRef.current?.focus();
+              }}
+              className="shrink-0 rounded-lg border border-line px-3.5 py-1.5 text-xs font-medium text-slate-200 hover:border-slate-500 hover:text-white"
+            >
+              Scan another
+            </button>
           </div>
         </article>
       )}
 
-      {/* Recently Scanned (Browser-local history, RobinShield-inspired) */}
+      {/* Recently Scanned (only shown after user scans at least 1 address) */}
       {recent.length > 0 && (
-        <section className="space-y-2.5">
+        <section className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-400">
-              <History className="h-4 w-4 text-brand" /> Recently scanned on this device
+            <h2 className="text-xs font-medium uppercase tracking-wider text-slate-500">
+              Recently scanned
             </h2>
             <button
               type="button"
@@ -905,7 +773,7 @@ export default function ScannerPage() {
                   /* ignore */
                 }
               }}
-              className="text-xs text-slate-400 hover:text-slate-200"
+              className="text-xs text-slate-500 hover:text-slate-300"
             >
               Clear
             </button>
@@ -919,23 +787,17 @@ export default function ScannerPage() {
                   type="button"
                   onClick={() => {
                     setAddress(item.address);
-                    setChain("auto");
-                    run(item.address, "auto");
+                    run(item.address);
                   }}
-                  className={`flex flex-col gap-1 rounded-xl border border-line border-l-4 ${ui.borderLeft} bg-card/85 p-3 text-left transition hover:bg-card`}
+                  className={`flex flex-col gap-0.5 rounded-lg border border-line border-l-2 ${ui.borderLeft} bg-card px-3.5 py-2.5 text-left transition hover:bg-white/[0.03]`}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="truncate text-xs font-semibold text-white">
-                      {item.address_type}
-                    </span>
-                    <span className={`font-mono text-sm font-bold ${ui.scoreColor}`}>
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="truncate font-medium text-slate-200">{item.address_type}</span>
+                    <span className={`font-mono font-semibold ${ui.scoreColor}`}>
                       {item.exposure_score}/100
                     </span>
                   </div>
-                  <div className="truncate font-mono text-xs text-cyan">{item.address}</div>
-                  <div className={`text-[11px] font-semibold ${ui.scoreColor}`}>
-                    {ui.shortLabel} · {item.chain.toUpperCase()}
-                  </div>
+                  <div className="truncate font-mono text-xs text-slate-400">{item.address}</div>
                 </button>
               );
             })}
@@ -943,90 +805,72 @@ export default function ScannerPage() {
         </section>
       )}
 
-      {/* What Every Scan Covers (RobinShield-style 4-card coverage grid) */}
-      <section className="space-y-3 border-t border-line pt-6">
-        <h2 className="text-lg font-bold text-white sm:text-xl">What every scan covers</h2>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="space-y-1.5 rounded-2xl border border-line bg-card/85 p-4">
-            <KeyRound className="h-5 w-5 text-brand" />
-            <h3 className="text-sm font-bold text-white">Public-key exposure</h3>
-            <p className="text-xs leading-relaxed text-slate-300">
-              Checks Bitcoin P2PK, Taproot (<code className="text-cyan">bc1p</code>), address reuse,
-              mempool spends, and Ethereum EOA nonces.
+      {/* Minimal Hairline-Divided Coverage Section (Zero Heavy Boxes!) */}
+      <section className="border-t border-line pt-8">
+        <h2 className="text-lg font-semibold tracking-tight text-white">What every scan checks</h2>
+        <div className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="space-y-1">
+            <h3 className="text-sm font-medium text-white">Public-key exposure</h3>
+            <p className="text-xs leading-relaxed text-slate-400">
+              Detects Bitcoin P2PK, Taproot (<code className="text-slate-300">bc1p</code>), address
+              reuse, unconfirmed mempool spends, and Ethereum EOA nonces.
             </p>
           </div>
-          <div className="space-y-1.5 rounded-2xl border border-line bg-card/85 p-4">
-            <Code2 className="h-5 w-5 text-cyan" />
-            <h3 className="text-sm font-bold text-white">EVM bytecode &amp; EIP-7702</h3>
-            <p className="text-xs leading-relaxed text-slate-300">
-              Decodes EIP-7702 delegates, EIP-1967 proxies, Gnosis Safe owners, and scans bytecode
-              for <code className="text-cyan">ecrecover</code>, BN254, and KZG.
+          <div className="space-y-1">
+            <h3 className="text-sm font-medium text-white">EVM bytecode &amp; EIP-7702</h3>
+            <p className="text-xs leading-relaxed text-slate-400">
+              Decodes EIP-7702 delegates, EIP-1967 proxies, Gnosis Safe owners, and classical
+              precompiles (<code className="text-slate-300">ecrecover</code>, BN254, KZG).
             </p>
           </div>
-          <div className="space-y-1.5 rounded-2xl border border-line bg-card/85 p-4">
-            <Cpu className="h-5 w-5 text-brand" />
-            <h3 className="text-sm font-bold text-white">Real NIST PQC Lab</h3>
-            <p className="text-xs leading-relaxed text-slate-300">
-              Run real NIST FIPS 204 (<code className="text-cyan">ML-DSA</code>) &amp; FIPS 203 (
-              <code className="text-cyan">ML-KEM</code>) cryptography and model L1 throughput impact.
+          <div className="space-y-1">
+            <h3 className="text-sm font-medium text-white">Real NIST cryptography</h3>
+            <p className="text-xs leading-relaxed text-slate-400">
+              Benchmark live FIPS 204 (<code className="text-slate-300">ML-DSA</code>) and FIPS 203 (
+              <code className="text-slate-300">ML-KEM</code>) keys and simulate L1 throughput impact.
             </p>
           </div>
-          <div className="space-y-1.5 rounded-2xl border border-line bg-card/85 p-4">
-            <ShieldCheck className="h-5 w-5 text-safe" />
-            <h3 className="text-sm font-bold text-white">100% read-only</h3>
-            <p className="text-xs leading-relaxed text-slate-300">
-              Never connects a wallet, never broadcasts transactions, and automatically rejects
-              private keys or seed phrases.
+          <div className="space-y-1">
+            <h3 className="text-sm font-medium text-white">Strictly read-only</h3>
+            <p className="text-xs leading-relaxed text-slate-400">
+              No wallet connection, no signing, and automatic rejection of private keys or seed
+              phrases.
             </p>
           </div>
         </div>
       </section>
 
-      {/* Quick Beginner FAQ Accordion (RobinShield-inspired) */}
-      <section className="space-y-3 border-t border-line pt-6">
-        <h2 className="text-lg font-bold text-white sm:text-xl">Common questions</h2>
-        <div className="grid gap-2.5 lg:grid-cols-2">
-          <details className="rounded-xl border border-line bg-card/85 p-4">
-            <summary className="cursor-pointer text-sm font-semibold text-white">
-              Can quantum computers steal my crypto today?
+      {/* Clean Hairline FAQ (no heavy boxed cards) */}
+      <section className="border-t border-line pt-8">
+        <h2 className="text-lg font-semibold tracking-tight text-white">Questions</h2>
+        <div className="mt-3 divide-y divide-line border-t border-b border-line">
+          <details className="py-3.5">
+            <summary className="cursor-pointer text-sm font-medium text-slate-200 hover:text-white">
+              Can quantum computers break my wallet today?
             </summary>
-            <p className="mt-2 text-xs leading-relaxed text-slate-300 sm:text-sm">
-              No. Today&apos;s quantum hardware is far too small to break 256-bit elliptic curves
-              (<code className="text-cyan">secp256k1</code>). PostQScan measures long-term exposure
-              so holders and developers can avoid exposing public keys unnecessarily and plan
-              post-quantum upgrades early.
+            <p className="mt-2 max-w-3xl text-xs leading-relaxed text-slate-400 sm:text-sm">
+              No. Current quantum computers are far too small to break 256-bit elliptic curves.
+              PostQScan measures long-term exposure so you can avoid revealing public keys
+              unnecessarily and prepare for post-quantum upgrades.
             </p>
           </details>
-          <details className="rounded-xl border border-line bg-card/85 p-4">
-            <summary className="cursor-pointer text-sm font-semibold text-white">
+          <details className="py-3.5">
+            <summary className="cursor-pointer text-sm font-medium text-slate-200 hover:text-white">
               Why does sending 1 transaction expose my public key?
             </summary>
-            <p className="mt-2 text-xs leading-relaxed text-slate-300 sm:text-sm">
-              Before you spend, Bitcoin (<code className="text-cyan">1...</code> /{" "}
-              <code className="text-cyan">bc1q...</code>) and Ethereum addresses only reveal a hash
-              of your public key. The moment you sign an outgoing transaction, your signature allows
-              anyone on Earth to recover your raw public key permanently from the blockchain.
+            <p className="mt-2 max-w-3xl text-xs leading-relaxed text-slate-400 sm:text-sm">
+              Until you spend, standard Bitcoin and Ethereum addresses only show a cryptographic hash
+              of your public key. Signing your first outgoing transaction makes the raw public key
+              permanently recoverable from the public chain.
             </p>
           </details>
-          <details className="rounded-xl border border-line bg-card/85 p-4">
-            <summary className="cursor-pointer text-sm font-semibold text-white">
-              Is it safe to paste my public address here?
+          <details className="py-3.5">
+            <summary className="cursor-pointer text-sm font-medium text-slate-200 hover:text-white">
+              Is it safe to paste my address here?
             </summary>
-            <p className="mt-2 text-xs leading-relaxed text-slate-300 sm:text-sm">
-              Yes. Public wallet addresses are already visible on block explorers like Mempool.space
-              and Etherscan. PostQScan never asks to connect a wallet, and it actively blocks private
-              keys and 12/24-word seed phrases if pasted by mistake.
-            </p>
-          </details>
-          <details className="rounded-xl border border-line bg-card/85 p-4">
-            <summary className="cursor-pointer text-sm font-semibold text-white">
-              What does the 0–100 Exposure Score mean?
-            </summary>
-            <p className="mt-2 text-xs leading-relaxed text-slate-300 sm:text-sm">
-              It measures observed on-chain public-key exposure to Shor&apos;s algorithm (higher =
-              more exposed key material or classical cryptography). It is{" "}
-              <strong className="text-white">not</strong> a scam score and does not predict when
-              cryptographically relevant quantum computers will arrive.
+            <p className="mt-2 max-w-3xl text-xs leading-relaxed text-slate-400 sm:text-sm">
+              Yes. Public addresses are already visible on Mempool.space and Etherscan. Never paste a
+              private key or seed phrase — PostQScan blocks them automatically.
             </p>
           </details>
         </div>
