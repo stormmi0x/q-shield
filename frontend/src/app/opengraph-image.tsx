@@ -21,8 +21,7 @@ export default function OpenGraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "56px 64px",
-          background:
-            "radial-gradient(circle at 18% 15%, #241354 0%, #0d0d1d 55%, #070711 100%)",
+          background: "#0b0d14",
           color: "#f8fafc",
           fontFamily: "sans-serif",
         }}
@@ -33,14 +32,14 @@ export default function OpenGraphImage() {
               width: 56,
               height: 56,
               borderRadius: 14,
-              background: "rgba(167, 139, 250, 0.16)",
-              border: "2px solid rgba(167, 139, 250, 0.6)",
+              background: "#6366f1",
+              border: "none",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               fontSize: 22,
               fontWeight: 800,
-              color: "#c4b5fd",
+              color: "#ffffff",
             }}
           >
             PQ
@@ -56,7 +55,7 @@ export default function OpenGraphImage() {
             >
               POSTQSCAN
             </span>
-            <span style={{ fontSize: 16, color: "#c4b5fd" }}>
+            <span style={{ fontSize: 16, color: "#818cf8" }}>
               Post-Quantum Blockchain Security Scanner
             </span>
           </div>

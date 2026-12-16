@@ -6,16 +6,16 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        canvas: "#09090d",
-        card: "#111118",
-        line: "#222230",
-        brand: "#a78bfa",
-        accent: "#7c3aed",
+        canvas: "#0b0d14",
+        card: "#121521",
+        line: "#23283d",
+        brand: "#818cf8",
+        accent: "#6366f1",
         safe: "#10b981",
         cyan: "#38bdf8",
         warn: "#f59e0b",
         danger: "#f43f5e",
-        violet: "#c4b5fd",
+        violet: "#a5b4fc",
       },
       fontFamily: {
         sans: ["ui-sans-serif", "system-ui", "Segoe UI", "Roboto", "sans-serif"],

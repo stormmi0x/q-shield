@@ -9,7 +9,7 @@ const SITE_URL =
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#070711",
+  themeColor: "#0b0d14",
 };
 
 export const metadata: Metadata = {

@@ -8,16 +8,10 @@ html {
 }
 
 body {
-  background-color: #09090d;
-  color: #e4e4ec;
+  background-color: #0b0d14;
+  color: #e6e8f0;
 }
 
 .bg-shield-grid {
-  background-color: #09090d;
-  background-image: radial-gradient(
-    55% 32% at 50% 0%,
-    rgba(124, 58, 237, 0.1),
-    transparent 72%
-  );
-  background-repeat: no-repeat;
+  background-color: #0b0d14;
 }
