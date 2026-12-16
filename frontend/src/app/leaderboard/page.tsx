@@ -22,72 +22,129 @@ export default function LeaderboardPage() {
   useEffect(load, []);
 
   return (
-    <div className="w-full space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+    <div className="w-full space-y-5 sm:space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-2 rounded-full border border-brand/30 bg-brand/10 px-4 py-1 text-sm font-medium text-brand">
-            <Trophy className="h-4 w-4" /> Live Mainnet Watchlist (5-Minute Cache)
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-brand/30 bg-brand/10 px-3 py-1 text-xs font-medium text-brand sm:text-sm">
+            <Trophy className="h-4 w-4" /> Live Mainnet Watchlist
           </div>
-          <h1 className="text-3xl font-bold text-white">
-            Public Treasuries &amp; Famous Wallets Quantum Exposure Index
+          <h1 className="text-2xl font-bold text-white sm:text-3xl">
+            Public Treasuries &amp; Famous Wallets
           </h1>
-          <p className="text-base text-slate-300">
-            Live read-only audit of well-known Bitcoin and Ethereum mainnet addresses, foundation
-            treasuries, and core smart contracts. Click any row to inspect its full cryptographic breakdown.
+          <p className="text-sm text-slate-300 sm:text-base">
+            Live read-only audit of famous Bitcoin &amp; Ethereum wallets and contracts. Tap any
+            entry to inspect its full breakdown.
           </p>
         </div>
         <button
           type="button"
           onClick={load}
           disabled={loading}
-          className="inline-flex items-center gap-2 rounded-xl border border-line bg-card px-4 py-2 text-sm font-medium text-slate-200 hover:border-brand disabled:opacity-50"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-line bg-card px-4 py-2.5 text-sm font-medium text-slate-200 hover:border-brand disabled:opacity-50 sm:w-auto"
         >
-          <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} /> Refresh Live Data
+          <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} /> Refresh
         </button>
       </div>
 
       {error && (
-        <div className="rounded-xl border border-danger/40 bg-danger/10 p-4 text-base text-danger">
+        <div className="rounded-xl border border-danger/40 bg-danger/10 p-4 text-sm text-danger">
           {error}
         </div>
       )}
 
       {loading && !data ? (
-        <div className="flex items-center gap-3 rounded-2xl border border-brand/30 bg-card p-6 text-base text-slate-200">
+        <div className="flex items-center gap-3 rounded-2xl border border-brand/30 bg-card p-5 text-sm text-slate-200 sm:text-base">
           <div className="h-5 w-5 animate-spin rounded-full border-2 border-brand border-t-transparent" />
           <span>Scanning live Bitcoin &amp; Ethereum mainnet addresses…</span>
         </div>
       ) : (
         data && (
           <>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="rounded-xl border border-line bg-card p-5">
-                <div className="text-sm text-slate-400">Tracked Public Addresses</div>
-                <div className="mt-1 font-mono text-3xl font-bold text-white">
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              <div className="rounded-xl border border-line bg-card p-4">
+                <div className="text-xs text-slate-400 sm:text-sm">Tracked</div>
+                <div className="mt-1 font-mono text-2xl font-bold text-white sm:text-3xl">
                   {data.total_entries}
                 </div>
               </div>
-              <div className="rounded-xl border border-danger/30 bg-card p-5">
-                <div className="text-sm text-slate-400">Exposed Public Keys</div>
-                <div className="mt-1 font-mono text-3xl font-bold text-danger">
+              <div className="rounded-xl border border-danger/30 bg-card p-4">
+                <div className="text-xs text-slate-400 sm:text-sm">Exposed Keys</div>
+                <div className="mt-1 font-mono text-2xl font-bold text-danger sm:text-3xl">
                   {data.exposed_count}
                 </div>
               </div>
-              <div className="rounded-xl border border-brand/30 bg-card p-5">
-                <div className="text-sm text-slate-400">Hash-Protected</div>
-                <div className="mt-1 font-mono text-3xl font-bold text-brand">
+              <div className="rounded-xl border border-brand/30 bg-card p-4">
+                <div className="text-xs text-slate-400 sm:text-sm">Hash-Protected</div>
+                <div className="mt-1 font-mono text-2xl font-bold text-brand sm:text-3xl">
                   {data.hash_protected_count}
                 </div>
               </div>
-              <div className="rounded-xl border border-cyan/30 bg-card p-5">
-                <div className="text-sm text-slate-400">Smart Contracts Audited</div>
-                <div className="mt-1 font-mono text-3xl font-bold text-cyan">
+              <div className="rounded-xl border border-cyan/30 bg-card p-4">
+                <div className="text-xs text-slate-400 sm:text-sm">Contracts</div>
+                <div className="mt-1 font-mono text-2xl font-bold text-cyan sm:text-3xl">
                   {data.contract_count}
                 </div>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-line bg-card p-5 overflow-x-auto">
+            {/* Mobile Card List (clean on iOS!) */}
+            <div className="space-y-3 md:hidden">
+              {data.entries.map((entry) => (
+                <div
+                  key={entry.address}
+                  className="space-y-2.5 rounded-2xl border border-line bg-card p-4"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-sm font-semibold text-white">{entry.label}</div>
+                      <div className="mt-0.5 truncate font-mono text-xs text-slate-400">
+                        {entry.address}
+                      </div>
+                    </div>
+                    <span className="shrink-0 rounded bg-white/5 px-2 py-0.5 font-mono text-[11px] uppercase text-slate-300">
+                      {entry.chain}
+                    </span>
+                  </div>
+                  {entry.ok && entry.scan ? (
+                    <>
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-mono text-slate-200">
+                          {entry.scan.balance_native.toLocaleString(undefined, {
+                            maximumFractionDigits: 4,
+                          })}{" "}
+                          {entry.scan.balance_unit}
+                        </span>
+                        <span className="font-mono font-bold text-white">
+                          Score {entry.scan.exposure_score}/100
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between border-t border-line/60 pt-2.5 text-xs">
+                        {entry.scan.pubkey_exposed_on_chain ? (
+                          <span className="inline-flex items-center gap-1 font-semibold text-danger">
+                            <ShieldAlert className="h-4 w-4" /> Exposed
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 font-semibold text-brand">
+                            <ShieldCheck className="h-4 w-4" /> Protected / Contract
+                          </span>
+                        )}
+                        <Link
+                          href={`/?address=${encodeURIComponent(entry.address)}`}
+                          className="inline-flex items-center gap-1 font-semibold text-cyan"
+                        >
+                          Inspect <ArrowRight className="h-4 w-4" />
+                        </Link>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="text-xs text-warn">{entry.error ?? "Unavailable"}</div>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden overflow-x-auto rounded-2xl border border-line bg-card p-5 md:block">
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-line text-slate-400">
                   <tr>
@@ -107,7 +164,7 @@ export default function LeaderboardPage() {
                         <div className="font-semibold text-white">{entry.label}</div>
                         <div className="font-mono text-xs text-slate-400">{entry.address}</div>
                       </td>
-                      <td className="py-3.5 pr-4 uppercase font-mono text-xs text-slate-300">
+                      <td className="py-3.5 pr-4 font-mono text-xs uppercase text-slate-300">
                         {entry.chain}
                       </td>
                       {entry.ok && entry.scan ? (
