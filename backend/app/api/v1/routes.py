@@ -168,12 +168,12 @@ async def export_scan_report(
         return Response(
             reports.build_scan_pdf(scan),
             media_type="application/pdf",
-            headers={"Content-Disposition": f'attachment; filename="q-shield-scan-{stamp}.pdf"'},
+            headers={"Content-Disposition": f'attachment; filename="postqscan-scan-{stamp}.pdf"'},
         )
     return Response(
         reports.build_scan_csv(scan),
         media_type="text/csv",
-        headers={"Content-Disposition": f'attachment; filename="q-shield-scan-{stamp}.csv"'},
+        headers={"Content-Disposition": f'attachment; filename="postqscan-scan-{stamp}.csv"'},
     )
 
 
@@ -202,12 +202,12 @@ def export_sim_report(
         return Response(
             reports.build_sim_pdf(sim),
             media_type="application/pdf",
-            headers={"Content-Disposition": f'attachment; filename="q-shield-sim-{stamp}.pdf"'},
+            headers={"Content-Disposition": f'attachment; filename="postqscan-sim-{stamp}.pdf"'},
         )
     return Response(
         reports.build_sim_csv(sim),
         media_type="text/csv",
-        headers={"Content-Disposition": f'attachment; filename="q-shield-sim-{stamp}.csv"'},
+        headers={"Content-Disposition": f'attachment; filename="postqscan-sim-{stamp}.csv"'},
     )
 
 
@@ -222,5 +222,5 @@ def export_chains_csv(networks: str | None = None) -> Response:
     return Response(
         reports.build_chains_csv(nets),
         media_type="text/csv",
-        headers={"Content-Disposition": f'attachment; filename="q-shield-chains-{stamp}.csv"'},
+        headers={"Content-Disposition": f'attachment; filename="postqscan-chains-{stamp}.csv"'},
     )

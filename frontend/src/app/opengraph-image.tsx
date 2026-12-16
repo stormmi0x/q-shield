@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const alt =
-  "Q-Shield — On-Chain Bitcoin & Ethereum Quantum Exposure Scanner";
+  "PostQScan — On-Chain Bitcoin & Ethereum Post-Quantum Exposure Scanner";
 
 export const size = {
   width: 1200,
@@ -38,12 +38,12 @@ export default function OpenGraphImage() {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              fontSize: 30,
+              fontSize: 22,
               fontWeight: 800,
               color: "#34d399",
             }}
           >
-            Q
+            PQ
           </div>
           <div style={{ display: "flex", flexDirection: "column" }}>
             <span
@@ -54,7 +54,7 @@ export default function OpenGraphImage() {
                 color: "#ffffff",
               }}
             >
-              Q-SHIELD
+              POSTQSCAN
             </span>
             <span style={{ fontSize: 16, color: "#6ee7b7" }}>
               Post-Quantum Blockchain Security Scanner
@@ -121,7 +121,7 @@ export default function OpenGraphImage() {
             ))}
           </div>
           <span style={{ fontSize: 18, color: "#cbd5e1", fontWeight: 600 }}>
-            q-shield-nine.vercel.app
+            postqscan.vercel.app
           </span>
         </div>
       </div>

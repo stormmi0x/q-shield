@@ -21,12 +21,12 @@ export default function Icon() {
           background: "linear-gradient(135deg, #06221b 0%, #0a1418 100%)",
           border: "2px solid #10b981",
           color: "#34d399",
-          fontSize: 19,
+          fontSize: 14,
           fontWeight: 800,
           fontFamily: "sans-serif",
         }}
       >
-        Q
+        PQ
       </div>
     ),
     { ...size }

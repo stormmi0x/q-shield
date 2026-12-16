@@ -49,7 +49,7 @@ def build_scan_pdf(scan: AddressScanResult) -> bytes:
         pdf.set_font("Helvetica", style, size)
         pdf.multi_cell(0, gap, _safe(text), new_x=XPos.LMARGIN, new_y=YPos.NEXT)
 
-    line("Q-Shield - Server-Verified On-Chain Quantum Exposure Report", 14, "B", 8)
+    line("PostQScan - Server-Verified On-Chain Quantum Exposure Report", 14, "B", 8)
     line(f"Generated (UTC): {datetime.now(UTC).strftime('%Y-%m-%d %H:%M')} | Checked: {scan.checked_at_utc}", 9)
     pdf.ln(2)
     line(f"Chain: {scan.chain.upper()} | Address: {scan.address}", 9, "B")
@@ -103,7 +103,7 @@ def build_sim_pdf(sim: SimulationResult) -> bytes:
         pdf.set_font("Helvetica", style, size)
         pdf.multi_cell(0, gap, _safe(text), new_x=XPos.LMARGIN, new_y=YPos.NEXT)
 
-    line("Q-Shield - Post-Quantum Protocol Impact Simulation", 14, "B", 8)
+    line("PostQScan - Post-Quantum Protocol Impact Simulation", 14, "B", 8)
     line(f"Generated (UTC): {datetime.now(UTC).strftime('%Y-%m-%d %H:%M')}", 9)
     line(f"Chain: {sim.chain_name} | Model: {sim.protocol_model}", 9, "B")
     line(

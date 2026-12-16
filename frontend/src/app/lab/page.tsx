@@ -17,7 +17,7 @@ import { MetricBarChart } from "@/components/charts/bar-chart";
 export default function LabPage() {
   const [algos, setAlgos] = useState<LabAlgorithm[]>([]);
   const [sigAlgo, setSigAlgo] = useState("ml-dsa-44");
-  const [msg, setMsg] = useState("Q-Shield disposable educational test");
+  const [msg, setMsg] = useState("PostQScan disposable educational test");
   const [tamper, setTamper] = useState(false);
   const [sigRes, setSigRes] = useState<LabSignResult | null>(null);
   const [kemAlgo, setKemAlgo] = useState("ml-kem-768");

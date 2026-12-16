@@ -164,7 +164,7 @@ class LabAlgorithmInfo(BaseModel):
 
 class LabSignRequest(BaseModel):
     algorithm: str = "ml-dsa-44"
-    message: str = Field(default="Q-Shield disposable educational test", max_length=1024)
+    message: str = Field(default="PostQScan disposable educational test", max_length=1024)
     tamper_message: bool = False
 
 

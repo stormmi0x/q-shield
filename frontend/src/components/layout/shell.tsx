@@ -66,8 +66,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 <Shield className="h-5 w-5" />
               </div>
               <div>
-                <div className="text-base font-bold tracking-[0.16em] text-brand leading-tight sm:text-lg">
-                  Q-SHIELD
+                <div className="text-base font-bold tracking-[0.14em] text-brand leading-tight sm:text-lg">
+                  POSTQSCAN
                 </div>
                 <div className="hidden text-xs text-slate-400 sm:block">
                   Post-Quantum Security Platform
@@ -172,7 +172,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <footer className="mt-8 w-full border-t border-line bg-canvas/80 px-4 py-5 text-xs text-slate-400 sm:px-6 sm:text-sm lg:px-8">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <strong className="text-slate-200">Q-Shield</strong> · Open-Source Post-Quantum
+            <strong className="text-slate-200">PostQScan</strong> · Open-Source Post-Quantum
             Blockchain Security · Read-only public data.
           </div>
           <div className="flex flex-wrap items-center gap-4">

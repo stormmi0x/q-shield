@@ -4,7 +4,7 @@ import { Shell } from "@/components/layout/shell";
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
-  "https://q-shield-nine.vercel.app";
+  "https://postqscan.vercel.app";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -14,16 +14,16 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  applicationName: "Q-Shield",
+  applicationName: "PostQScan",
   title: {
-    default: "Q-Shield — On-Chain Quantum Exposure & Smart Contract Crypto Scanner",
-    template: "%s | Q-Shield",
+    default: "PostQScan — On-Chain Bitcoin & Ethereum Post-Quantum Exposure Scanner",
+    template: "%s | PostQScan",
   },
   description:
-    "Free, open-source, read-only scanner that checks live Bitcoin & Ethereum wallets and EVM smart contracts for quantum public-key exposure, simulates PQC protocol impact, and runs real NIST ML-DSA & ML-KEM cryptography.",
+    "PostQScan is a free, open-source, read-only scanner that checks live Bitcoin & Ethereum wallets and EVM smart contracts for quantum public-key exposure, simulates PQC protocol impact, and runs real NIST ML-DSA & ML-KEM cryptography.",
   keywords: [
-    "Q-Shield",
-    "quantum crypto scanner",
+    "PostQScan",
+    "post-quantum crypto scanner",
     "Bitcoin quantum exposure",
     "Ethereum quantum risk",
     "post-quantum cryptography",
@@ -55,16 +55,16 @@ export const metadata: Metadata = {
       : undefined,
   },
   openGraph: {
-    title: "Q-Shield — Check If Your Crypto Wallet Is Exposed to Quantum Attacks",
+    title: "PostQScan — Check If Your Crypto Wallet Is Exposed to Quantum Attacks",
     description:
       "Live read-only Bitcoin & Ethereum quantum public-key exposure scanner, EVM bytecode precompile auditor, PQC simulator, and NIST ML-DSA/ML-KEM lab.",
     url: SITE_URL,
-    siteName: "Q-Shield",
+    siteName: "PostQScan",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Q-Shield — On-Chain Quantum Exposure Scanner",
+    title: "PostQScan — On-Chain Post-Quantum Exposure Scanner",
     description:
       "Read-only Bitcoin & Ethereum quantum exposure scanner + EVM bytecode auditor + live NIST ML-DSA/ML-KEM lab.",
   },
@@ -73,8 +73,8 @@ export const metadata: Metadata = {
 const JSON_LD = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  name: "Q-Shield",
-  alternateName: "Q-Shield Post-Quantum Crypto Scanner",
+  name: "PostQScan",
+  alternateName: "PostQScan Post-Quantum Blockchain Scanner",
   url: SITE_URL,
   applicationCategory: "SecurityApplication",
   operatingSystem: "Any",

@@ -13,6 +13,6 @@ services:
       - key: APP_ENV
         value: production
       - key: CORS_ORIGINS
-        value: "https://q-shield-nine.vercel.app"
+        value: "https://postqscan.vercel.app,https://q-shield-nine.vercel.app"
       - key: CORS_ORIGIN_REGEX
         value: ""
