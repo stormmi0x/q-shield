@@ -12,5 +12,7 @@ services:
         value: "3.12.8"
       - key: APP_ENV
         value: production
+      - key: CORS_ORIGINS
+        value: "https://q-shield-nine.vercel.app"
       - key: CORS_ORIGIN_REGEX
-        value: "^https://[a-zA-Z0-9-]+\\.vercel\\.app$"
+        value: ""

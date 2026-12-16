@@ -1,5 +1,7 @@
 # Q-Shield — Unified Post-Quantum Blockchain Security Platform
 
+**Live App:** https://q-shield-nine.vercel.app/
+
 **Q-Shield** combines live on-chain quantum public-key & EVM smart-contract auditing, batch DAO treasury scanning, protocol-aware PQC block-size/gas/MTU simulation, live NIST post-quantum cryptography execution (`ML-DSA`, `ML-KEM`), and an evidence-cited 8-chain readiness hub into one focused open-source tool.
 
 > **Strict read-only safety:** Never asks for private keys or seed phrases (actively blocked), never connects to wallets, and never broadcasts transactions.
