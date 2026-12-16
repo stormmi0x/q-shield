@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
-import { Layers, Play, ShieldAlert, ShieldCheck } from "lucide-react";
+import { Play, ShieldAlert, ShieldCheck } from "lucide-react";
 import { scanBatch, type BatchScanSummary } from "@/lib/api";
 
 const SAMPLE_TREASURY = [
@@ -38,9 +39,7 @@ export default function BatchPage() {
   return (
     <div className="w-full space-y-6">
       <div className="space-y-1">
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-brand/30 bg-brand/10 px-3 py-1 text-sm font-medium text-brand">
-          <Layers className="h-3.5 w-3.5" /> Multi-Address Portfolio & DAO Treasury Audit
-        </div>
+        <p className="text-sm font-medium text-brand">Multi-Address Treasury Audit</p>
         <h1 className="text-3xl font-bold text-slate-100">Batch Treasury Quantum Exposure Scanner</h1>
         <p className="text-base text-slate-300">
           Paste up to 20 public Bitcoin or Ethereum addresses (one per line) to calculate how much
@@ -54,7 +53,7 @@ export default function BatchPage() {
           value={raw}
           onChange={(e) => setRaw(e.target.value)}
           placeholder="One Bitcoin or Ethereum address per line (max 20)..."
-          className="w-full rounded-xl border border-line bg-canvas p-3 font-mono text-sm text-slate-100 focus:border-brand focus:outline-none"
+          className="w-full rounded-xl border border-line bg-canvas p-3 font-mono text-base text-slate-100 focus:border-brand focus:outline-none"
         />
         <div className="flex flex-wrap items-center justify-between gap-2">
           <button
@@ -101,14 +100,14 @@ export default function BatchPage() {
               <div className="mt-1 font-mono text-xl font-bold text-danger">
                 {summary.btc_exposed} BTC
               </div>
-              <div className="text-sm text-brand">Hash-protected: {summary.btc_hash_protected} BTC</div>
+              <div className="text-sm text-safe">Hash-protected: {summary.btc_hash_protected} BTC</div>
             </div>
             <div className="rounded-xl border border-line bg-card p-4">
               <div className="text-sm text-slate-400">ETH on Exposed EOAs</div>
               <div className="mt-1 font-mono text-xl font-bold text-danger">
                 {summary.eth_exposed} ETH
               </div>
-              <div className="text-sm text-brand">Hash-protected: {summary.eth_hash_protected} ETH</div>
+              <div className="text-sm text-safe">Hash-protected: {summary.eth_hash_protected} ETH</div>
             </div>
             <div className="rounded-xl border border-line bg-card p-4">
               <div className="text-sm text-slate-400">ETH in Contracts</div>
@@ -119,7 +118,54 @@ export default function BatchPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-line bg-card p-5 overflow-x-auto">
+          {/* Mobile card list */}
+          <div className="space-y-3 md:hidden">
+            {summary.items.map((item, idx) => (
+              <div
+                key={`${item.input_address}-m-${idx}`}
+                className="space-y-1.5 rounded-xl border border-line bg-card p-4"
+              >
+                {item.ok && item.result ? (
+                  <>
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="uppercase text-slate-400">{item.result.chain}</span>
+                      <span className="font-mono font-bold text-white">
+                        {item.result.exposure_score}/100
+                      </span>
+                    </div>
+                    <Link
+                      href={`/?address=${encodeURIComponent(item.result.address)}`}
+                      className="block break-all font-mono text-xs text-cyan hover:underline"
+                    >
+                      {item.result.address}
+                    </Link>
+                    <div className="text-xs text-slate-300">{item.result.address_type}</div>
+                    <div className="flex items-center justify-between border-t border-line/60 pt-2 text-xs">
+                      <span className="font-mono text-slate-200">
+                        {item.result.balance_native.toLocaleString()} {item.result.balance_unit}
+                      </span>
+                      {item.result.pubkey_exposed_on_chain ? (
+                        <span className="inline-flex items-center gap-1 font-medium text-danger">
+                          <ShieldAlert className="h-3.5 w-3.5" /> Exposed
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 font-medium text-safe">
+                          <ShieldCheck className="h-3.5 w-3.5" /> Protected / Contract
+                        </span>
+                      )}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="break-all font-mono text-xs text-slate-400">{item.input_address}</div>
+                    <div className="text-xs text-danger">{item.error}</div>
+                  </>
+                )}
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden overflow-x-auto rounded-2xl border border-line bg-card p-5 md:block">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-line text-slate-400">
                 <tr>
@@ -132,12 +178,19 @@ export default function BatchPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-line/60">
-                {summary.items.map((item) => (
-                  <tr key={item.input_address}>
+                {summary.items.map((item, idx) => (
+                  <tr key={`${item.input_address}-${idx}`}>
                     {item.ok && item.result ? (
                       <>
                         <td className="py-2.5 pr-4 uppercase text-slate-300">{item.result.chain}</td>
-                        <td className="py-2.5 pr-4 font-mono text-cyan">{item.result.address}</td>
+                        <td className="py-2.5 pr-4 font-mono text-cyan">
+                          <Link
+                            href={`/?address=${encodeURIComponent(item.result.address)}`}
+                            className="hover:underline"
+                          >
+                            {item.result.address}
+                          </Link>
+                        </td>
                         <td className="py-2.5 pr-4 text-slate-300">{item.result.address_type}</td>
                         <td className="py-2.5 pr-4 font-mono text-slate-100">
                           {item.result.balance_native.toLocaleString()} {item.result.balance_unit}
@@ -148,7 +201,7 @@ export default function BatchPage() {
                               <ShieldAlert className="h-3.5 w-3.5" /> Exposed
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 text-brand font-medium">
+                            <span className="inline-flex items-center gap-1 text-safe font-medium">
                               <ShieldCheck className="h-3.5 w-3.5" /> Protected / Contract
                             </span>
                           )}

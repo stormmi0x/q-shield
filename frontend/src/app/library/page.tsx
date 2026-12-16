@@ -8,6 +8,7 @@ export default function LibraryPage() {
   const [articles, setArticles] = useState<LibraryArticle[]>([]);
   const [activeId, setActiveId] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetchLibrary()
@@ -15,7 +16,8 @@ export default function LibraryPage() {
         setArticles(list);
         if (list.length) setActiveId(list[0].id);
       })
-      .catch((e: Error) => setError(e.message));
+      .catch((e: Error) => setError(e.message))
+      .finally(() => setLoading(false));
   }, []);
 
   const current = articles.find((a) => a.id === activeId) ?? articles[0] ?? null;
@@ -33,6 +35,13 @@ export default function LibraryPage() {
       {error && (
         <div className="rounded-xl border border-danger/40 bg-danger/10 p-4 text-sm text-danger">
           {error}
+        </div>
+      )}
+
+      {loading && articles.length === 0 && !error && (
+        <div className="flex items-center gap-3 rounded-xl border border-line bg-card p-4 text-sm text-slate-200">
+          <div className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-brand border-t-transparent" />
+          <span>Loading research library…</span>
         </div>
       )}
 

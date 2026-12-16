@@ -221,10 +221,10 @@ def run_benchmark(algorithms: list[str], iterations: int) -> dict:
             pk = len(inst.pub)
             if isinstance(inst, _SigInst):
                 t0 = time.perf_counter()
-                sig = inst.sign(b"q-shield benchmark")
+                sig = inst.sign(b"postqscan benchmark")
                 o1 += _ms(t0)
                 t0 = time.perf_counter()
-                inst.verify(sig, b"q-shield benchmark")
+                inst.verify(sig, b"postqscan benchmark")
                 o2 += _ms(t0)
                 out = len(sig)
             else:

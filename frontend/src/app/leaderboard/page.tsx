@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowRight, RefreshCw, ShieldAlert, ShieldCheck, Trophy } from "lucide-react";
+import { ArrowRight, RefreshCw, ShieldAlert, ShieldCheck } from "lucide-react";
 import { fetchLeaderboard, type LeaderboardResponse } from "@/lib/api";
 
 export default function LeaderboardPage() {
@@ -25,9 +25,7 @@ export default function LeaderboardPage() {
     <div className="w-full space-y-5 sm:space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-brand/30 bg-brand/10 px-3 py-1 text-xs font-medium text-brand sm:text-sm">
-            <Trophy className="h-4 w-4" /> Live Mainnet Watchlist
-          </div>
+          <p className="text-sm font-medium text-brand">Live Mainnet Watchlist</p>
           <h1 className="text-2xl font-bold text-white sm:text-3xl">
             Public Treasuries &amp; Famous Wallets
           </h1>
@@ -73,9 +71,9 @@ export default function LeaderboardPage() {
                   {data.exposed_count}
                 </div>
               </div>
-              <div className="rounded-xl border border-brand/30 bg-card p-4">
+              <div className="rounded-xl border border-safe/30 bg-card p-4">
                 <div className="text-xs text-slate-400 sm:text-sm">Hash-Protected</div>
-                <div className="mt-1 font-mono text-2xl font-bold text-brand sm:text-3xl">
+                <div className="mt-1 font-mono text-2xl font-bold text-safe sm:text-3xl">
                   {data.hash_protected_count}
                 </div>
               </div>
@@ -124,7 +122,7 @@ export default function LeaderboardPage() {
                             <ShieldAlert className="h-4 w-4" /> Exposed
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 font-semibold text-brand">
+                          <span className="inline-flex items-center gap-1 font-semibold text-safe">
                             <ShieldCheck className="h-4 w-4" /> Protected / Contract
                           </span>
                         )}
@@ -182,7 +180,7 @@ export default function LeaderboardPage() {
                                 <ShieldAlert className="h-4 w-4" /> Exposed
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1.5 font-semibold text-brand">
+                              <span className="inline-flex items-center gap-1.5 font-semibold text-safe">
                                 <ShieldCheck className="h-4 w-4" /> Protected / Contract
                               </span>
                             )}

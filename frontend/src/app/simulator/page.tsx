@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AlertTriangle, Cpu, Download } from "lucide-react";
+import { AlertTriangle, Download } from "lucide-react";
 import { runSimulation, simReportUrl, type SimulationResult } from "@/lib/api";
 import { MetricBarChart } from "@/components/charts/bar-chart";
 
@@ -21,8 +21,11 @@ export default function SimulatorPage() {
   const [ethPrecompile, setEthPrecompile] = useState(true);
   const [sim, setSim] = useState<SimulationResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let active = true;
+    setLoading(true);
     runSimulation({
       chain,
       algorithm,
@@ -31,10 +34,19 @@ export default function SimulatorPage() {
       eth_native_precompile: ethPrecompile,
     })
       .then((res) => {
+        if (!active) return;
         setSim(res);
         setError(null);
       })
-      .catch((e: Error) => setError(e.message));
+      .catch((e: Error) => {
+        if (active) setError(e.message);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [chain, algorithm, hybridMode, discount, ethPrecompile]);
 
   const reportParams = {
@@ -49,9 +61,7 @@ export default function SimulatorPage() {
     <div className="w-full space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-cyan/30 bg-cyan/10 px-3 py-1 text-sm font-medium text-cyan">
-            <Cpu className="h-3.5 w-3.5" /> Protocol-Aware Modeling (SegWit Weight · EVM Gas/EIP-7623 · Solana 1,232B MTU)
-          </div>
+          <p className="text-sm font-medium text-brand">Protocol-Aware PQC Modeling</p>
           <h1 className="text-3xl font-bold text-slate-100">
             PQC Block-Size, Gas & Throughput Impact Simulator
           </h1>
@@ -61,7 +71,14 @@ export default function SimulatorPage() {
           </p>
         </div>
 
-        {sim && (
+        {loading && !sim && !error && (
+        <div className="flex items-center gap-3 rounded-xl border border-line bg-card p-4 text-sm text-slate-200">
+          <div className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-brand border-t-transparent" />
+          <span>Running protocol simulation…</span>
+        </div>
+      )}
+
+      {sim && (
           <div className="flex gap-2">
             <a
               href={simReportUrl("pdf", reportParams)}
@@ -111,7 +128,7 @@ export default function SimulatorPage() {
             aria-label="Post-quantum algorithm"
             value={algorithm}
             onChange={(e) => setAlgorithm(e.target.value)}
-            className="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-slate-100 focus:border-brand focus:outline-none"
+            className="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-base text-slate-100 focus:border-brand focus:outline-none"
           >
             {ALGOS.map((a) => (
               <option key={a.id} value={a.id}>
@@ -161,6 +178,13 @@ export default function SimulatorPage() {
       {error && (
         <div className="rounded-xl border border-warn/40 bg-warn/10 p-4 text-sm text-warn">
           {error}
+        </div>
+      )}
+
+      {loading && !sim && !error && (
+        <div className="flex items-center gap-3 rounded-xl border border-line bg-card p-4 text-sm text-slate-200">
+          <div className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-brand border-t-transparent" />
+          <span>Running protocol simulation…</span>
         </div>
       )}
 
@@ -235,7 +259,7 @@ export default function SimulatorPage() {
                 unit="x baseline"
                 highlightName={sim.algorithm_name}
                 defaultColor="#f43f5e"
-                highlightColor="#10b981"
+                highlightColor="#6366f1"
               />
             </div>
             <div className="rounded-xl border border-line bg-card p-5">
@@ -250,7 +274,7 @@ export default function SimulatorPage() {
                 unit="TPS"
                 highlightName={sim.algorithm_name}
                 defaultColor="#22d3ee"
-                highlightColor="#10b981"
+                highlightColor="#6366f1"
               />
             </div>
           </div>

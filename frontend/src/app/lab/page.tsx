@@ -25,9 +25,13 @@ export default function LabPage() {
   const [bench, setBench] = useState<LabBenchmarkRow[] | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [loadingAlgos, setLoadingAlgos] = useState(true);
 
   useEffect(() => {
-    fetchLabAlgorithms().then(setAlgos).catch(() => {});
+    fetchLabAlgorithms()
+      .then(setAlgos)
+      .catch((e: Error) => setError(e.message || "Could not load algorithms"))
+      .finally(() => setLoadingAlgos(false));
   }, []);
 
   const sigs = algos.filter((a) => a.kind === "signature");
@@ -103,6 +107,9 @@ export default function LabPage() {
             1. Digital Signatures (ML-DSA vs Classical)
           </h2>
           <div className="grid grid-cols-2 gap-2">
+            {loadingAlgos && sigs.length === 0 && (
+              <div className="col-span-2 text-sm text-slate-400">Loading algorithms…</div>
+            )}
             {sigs.map((a) => (
               <button
                 key={a.id}
@@ -123,7 +130,7 @@ export default function LabPage() {
             type="text"
             value={msg}
             onChange={(e) => setMsg(e.target.value)}
-            className="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-slate-100"
+            className="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-base text-slate-100"
           />
           <label className="flex items-center gap-2 text-sm text-slate-300">
             <input type="checkbox" checked={tamper} onChange={(e) => setTamper(e.target.checked)} />
@@ -143,7 +150,7 @@ export default function LabPage() {
             <div className="space-y-2 rounded-xl border border-line bg-canvas p-3.5 text-sm">
               <div className="flex items-center gap-2 font-semibold">
                 {sigRes.verified ? (
-                  <span className="inline-flex items-center gap-1 text-brand">
+                  <span className="inline-flex items-center gap-1 text-safe">
                     <CheckCircle2 className="h-4 w-4" /> Verified
                   </span>
                 ) : (
@@ -178,6 +185,9 @@ export default function LabPage() {
             </span>
           </div>
           <div className="grid grid-cols-2 gap-2">
+            {loadingAlgos && kems.length === 0 && (
+              <div className="col-span-2 text-sm text-slate-400">Loading algorithms…</div>
+            )}
             {kems.map((a) => (
               <button
                 key={a.id}
@@ -208,7 +218,11 @@ export default function LabPage() {
 
           {kemRes && (
             <div className="space-y-2 rounded-xl border border-line bg-canvas p-3.5 text-sm">
-              <div className="inline-flex items-center gap-1 font-semibold text-brand">
+              <div
+                className={`inline-flex items-center gap-1 font-semibold ${
+                  kemRes.secrets_match ? "text-safe" : "text-danger"
+                }`}
+              >
                 <CheckCircle2 className="h-4 w-4" />{" "}
                 {kemRes.secrets_match ? "Identical 32-byte Shared Secret Derived" : "Mismatch"}
               </div>

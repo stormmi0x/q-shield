@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Download, ExternalLink, Globe2, ShieldAlert } from "lucide-react";
+import { Download, ExternalLink, ShieldAlert } from "lucide-react";
 import { chainsCsvUrl, fetchChains, type ResearchNetwork } from "@/lib/api";
 
 const STATUS_BADGE: Record<string, string> = {
-  production: "border-brand/40 bg-brand/15 text-brand",
+  production: "border-safe/40 bg-safe/15 text-safe",
   testnet: "border-cyan/40 bg-cyan/15 text-cyan",
   experimental: "border-violet/40 bg-violet/15 text-violet",
   proposed: "border-warn/40 bg-warn/15 text-warn",
@@ -24,6 +24,7 @@ export default function ChainsPage() {
     "qrl",
   ]);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetchChains()
@@ -31,7 +32,8 @@ export default function ChainsPage() {
         setChains(list);
         if (list.length) setActiveSlug(list[0].slug);
       })
-      .catch((e: Error) => setError(e.message));
+      .catch((e: Error) => setError(e.message))
+      .finally(() => setLoading(false));
   }, []);
 
   const current = chains.find((c) => c.slug === activeSlug) ?? chains[0] ?? null;
@@ -53,9 +55,7 @@ export default function ChainsPage() {
     <div className="w-full space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-brand/30 bg-brand/10 px-3 py-1 text-sm font-medium text-brand">
-            <Globe2 className="h-3.5 w-3.5" /> Evidence-Cited 8-Chain Readiness Hub (Merged from Q-Chain Explorer)
-          </div>
+          <p className="text-sm font-medium text-brand">8-Chain Readiness Research</p>
           <h1 className="text-3xl font-bold text-slate-100">
             8-Chain Post-Quantum Readiness & Comparison
           </h1>
@@ -83,6 +83,13 @@ export default function ChainsPage() {
       {error && (
         <div className="rounded-xl border border-danger/40 bg-danger/10 p-4 text-sm text-danger">
           {error}
+        </div>
+      )}
+
+      {loading && chains.length === 0 && !error && (
+        <div className="flex items-center gap-3 rounded-xl border border-line bg-card p-4 text-sm text-slate-200">
+          <div className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-brand border-t-transparent" />
+          <span>Loading 8-chain research data…</span>
         </div>
       )}
 
@@ -114,7 +121,39 @@ export default function ChainsPage() {
             </div>
           </div>
 
-          <div className="overflow-x-auto">
+          {/* Mobile card list */}
+          <div className="space-y-2.5 md:hidden">
+            {compared.map((c) => (
+              <button
+                key={c.slug}
+                type="button"
+                onClick={() => setActiveSlug(c.slug)}
+                className={`w-full space-y-1.5 rounded-xl border p-3.5 text-left ${
+                  activeSlug === c.slug ? "border-brand bg-brand/10" : "border-line bg-canvas/60"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-semibold text-white">
+                    {c.name} <span className="font-mono text-slate-500">({c.ticker})</span>
+                  </span>
+                  <span
+                    className={`rounded-full border px-2 py-0.5 text-xs capitalize ${
+                      STATUS_BADGE[c.pq_maturity] ?? STATUS_BADGE.planned
+                    }`}
+                  >
+                    {c.pq_maturity}
+                  </span>
+                </div>
+                <div className="text-xs text-slate-300">{c.primary_tx_algorithm}</div>
+                <div className="text-xs text-slate-400">Consensus: {c.primary_consensus_algorithm}</div>
+                <div className="font-mono text-xs text-slate-300">
+                  {c.primary_pubkey_bytes} B key / {c.primary_sig_bytes} B sig
+                </div>
+              </button>
+            ))}
+          </div>
+
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-line text-slate-400">
                 <tr>
